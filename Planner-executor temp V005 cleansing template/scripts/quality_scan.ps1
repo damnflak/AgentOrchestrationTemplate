@@ -1,0 +1,295 @@
+param(
+    [string]$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path,
+    [switch]$NoWrite
+)
+
+$ErrorActionPreference = "Stop"
+$findings = New-Object System.Collections.Generic.List[object]
+
+function Add-Finding {
+    param(
+        [string]$Id,
+        [string]$Severity,
+        [string]$Rule,
+        [string]$Path,
+        [string]$Message
+    )
+
+    $findings.Add([pscustomobject]@{
+        Id = $Id
+        Severity = $Severity
+        Rule = $Rule
+        Path = $Path
+        Message = $Message
+    }) | Out-Null
+}
+
+function Get-RelativePath {
+    param([string]$Path)
+    if ([string]::IsNullOrWhiteSpace($Path)) { return "" }
+    $rootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd('\')
+    $pathFull = [System.IO.Path]::GetFullPath($Path)
+    if ($pathFull.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return $pathFull.Substring($rootFull.Length).TrimStart('\')
+    }
+    return $Path
+}
+
+function Get-SectionTextAfter {
+    param(
+        [string]$Text,
+        [string]$Heading
+    )
+
+    $escaped = [regex]::Escape($Heading)
+    $match = [regex]::Match($Text, "(?ms)^##\s+$escaped\s*(.*)$")
+    if ($match.Success) { return $match.Groups[1].Value }
+    return ""
+}
+
+function Get-Principles {
+    param(
+        [string]$Path,
+        [string]$Prefix,
+        [string]$Heading
+    )
+
+    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    $text = Get-Content -Raw -LiteralPath $Path
+    if (-not [string]::IsNullOrWhiteSpace($Heading)) {
+        $text = Get-SectionTextAfter -Text $text -Heading $Heading
+    }
+    $matches = [regex]::Matches($text, "(?m)^###\s+($Prefix-\d+)\s+-\s+(.+?)\s*$")
+    $items = @()
+    foreach ($match in $matches) {
+        $items += [pscustomobject]@{
+            Id = $match.Groups[1].Value
+            Title = $match.Groups[2].Value.Trim()
+            Text = $text
+        }
+    }
+    return $items
+}
+
+$qualityDir = Join-Path $Root "07_quality"
+$requiredQualityFiles = @(
+    "PROJECT_PRINCIPLES.md",
+    "GOLDEN_PRINCIPLES.md",
+    "PRINCIPLE_CHANGE_LOG.md",
+    "DRIFT_REPORT.md",
+    "QUALITY_SCORECARD.md",
+    "CLEANUP_BACKLOG.md",
+    "SUPPRESSIONS.md",
+    "CLEANSING_LOG.md",
+    "CODEX_SETTINGS_RECOMMENDATIONS.md"
+)
+
+if (-not (Test-Path -LiteralPath $qualityDir)) {
+    Add-Finding -Id "QF-001" -Severity "P0" -Rule "required-quality-folder" -Path "07_quality" -Message "Missing required quality folder."
+} else {
+    foreach ($file in $requiredQualityFiles) {
+        $path = Join-Path $qualityDir $file
+        if (-not (Test-Path -LiteralPath $path)) {
+            Add-Finding -Id "QF-002" -Severity "P0" -Rule "required-quality-file" -Path "07_quality/$file" -Message "Missing required quality file."
+        }
+    }
+}
+
+$forbidden = @(
+    @{ Id = "FORBID-001"; Path = "AGENTS.md"; Message = "AGENTS.md is forbidden in this template." },
+    @{ Id = "FORBID-002"; Path = "VERSION_CONTROL.xlsx"; Message = "VERSION_CONTROL.xlsx belongs only in the mother folder." },
+    @{ Id = "FORBID-003"; Path = "07_experience"; Message = "07_experience was removed in V005 and must not exist." }
+)
+
+foreach ($item in $forbidden) {
+    $path = Join-Path $Root $item.Path
+    if (Test-Path -LiteralPath $path) {
+        Add-Finding -Id $item.Id -Severity "P0" -Rule "forbidden-path" -Path $item.Path -Message $item.Message
+    }
+}
+
+$docsToScan = @()
+foreach ($relative in @("README.md", "CODEX_ENTRYPOINT.md", "00_instructions", "02_plan", "05_review", "08_run_state", "07_quality")) {
+    $path = Join-Path $Root $relative
+    if (Test-Path -LiteralPath $path) {
+        if ((Get-Item -LiteralPath $path).PSIsContainer) {
+            $docsToScan += Get-ChildItem -LiteralPath $path -Recurse -File -Filter "*.md"
+        } else {
+            $docsToScan += Get-Item -LiteralPath $path
+        }
+    }
+}
+
+$oldReferencePattern = "07_experience|PROJECT_LESSONS\.md|LONG_TERM_LESSONS\.md|long-term lessons|experience lessons"
+foreach ($file in $docsToScan) {
+    if ($file.FullName -match "\\07_quality\\(DRIFT_REPORT|QUALITY_SCORECARD|CLEANSING_LOG)\.md$") { continue }
+    $text = Get-Content -Raw -LiteralPath $file.FullName
+    if ($text -match $oldReferencePattern) {
+        Add-Finding -Id "REF-001" -Severity "P1" -Rule "old-experience-reference" -Path (Get-RelativePath $file.FullName) -Message "Old experience-layer wording remains in a user-facing template file."
+    }
+}
+
+$assetDir = Join-Path $Root "01_assets"
+if (Test-Path -LiteralPath $assetDir) {
+    $assetFiles = Get-ChildItem -LiteralPath $assetDir -Recurse -File -ErrorAction SilentlyContinue
+    foreach ($file in $assetFiles) {
+        $text = Get-Content -Raw -LiteralPath $file.FullName -ErrorAction SilentlyContinue
+        if ($text -match "(?i)\b(you must|you shall|must follow|operating instruction|follow these instructions|always|never)\b") {
+            Add-Finding -Id "ASSET-001" -Severity "P0" -Rule "asset-instruction-candidate" -Path (Get-RelativePath $file.FullName) -Message "Possible operating instruction found inside 01_assets."
+        }
+    }
+}
+
+$projectPath = Join-Path $qualityDir "PROJECT_PRINCIPLES.md"
+$goldenPath = Join-Path $qualityDir "GOLDEN_PRINCIPLES.md"
+$suppressionsPath = Join-Path $qualityDir "SUPPRESSIONS.md"
+$projectPrinciples = Get-Principles -Path $projectPath -Prefix "PP" -Heading "Active Project Principles"
+$goldenPrinciples = Get-Principles -Path $goldenPath -Prefix "GP" -Heading "Active Golden Principles"
+
+$duplicateProjectIds = $projectPrinciples | Group-Object Id | Where-Object { $_.Count -gt 1 }
+foreach ($dup in $duplicateProjectIds) {
+    Add-Finding -Id "PRIN-001" -Severity "P1" -Rule "duplicate-project-principle-id" -Path "07_quality/PROJECT_PRINCIPLES.md" -Message "Duplicate project principle ID: $($dup.Name)."
+}
+
+$duplicateGoldenIds = $goldenPrinciples | Group-Object Id | Where-Object { $_.Count -gt 1 }
+foreach ($dup in $duplicateGoldenIds) {
+    Add-Finding -Id "PRIN-001" -Severity "P1" -Rule "duplicate-golden-principle-id" -Path "07_quality/GOLDEN_PRINCIPLES.md" -Message "Duplicate golden principle ID: $($dup.Name)."
+}
+
+foreach ($pp in $projectPrinciples) {
+    foreach ($gp in $goldenPrinciples) {
+        if ($pp.Title -eq $gp.Title) {
+            Add-Finding -Id "PRIN-002" -Severity "P2" -Rule "duplicated-principle-title" -Path "07_quality/PROJECT_PRINCIPLES.md" -Message "Project principle duplicates golden principle title '$($gp.Title)'. Cite $($gp.Id) instead."
+        }
+    }
+}
+
+if (Test-Path -LiteralPath $projectPath) {
+    $projectText = Get-Content -Raw -LiteralPath $projectPath
+    $suppressionText = if (Test-Path -LiteralPath $suppressionsPath) { Get-Content -Raw -LiteralPath $suppressionsPath } else { "" }
+    $conflictMatches = [regex]::Matches($projectText, "(?ms)^###\s+(PP-\d+)\s+-\s+.+?(?=^###\s+PP-\d+\s+-|\z)")
+    foreach ($match in $conflictMatches) {
+        $section = $match.Value
+        $ppId = $match.Groups[1].Value
+        if ($section -match "(?im)^-\s*Conflicts with:\s*(GP-\d+)") {
+            if ($suppressionText -notmatch [regex]::Escape($ppId)) {
+                Add-Finding -Id "PRIN-003" -Severity "P1" -Rule "unsuppressed-principle-conflict" -Path "07_quality/PROJECT_PRINCIPLES.md" -Message "$ppId conflicts with a golden principle but has no suppression."
+            }
+        }
+    }
+}
+
+$backlogPath = Join-Path $qualityDir "CLEANUP_BACKLOG.md"
+if (Test-Path -LiteralPath $backlogPath) {
+    $backlogText = Get-Content -Raw -LiteralPath $backlogPath
+    $backlog = Get-SectionTextAfter -Text $backlogText -Heading "Backlog"
+    $cleanupMatches = [regex]::Matches($backlog, "(?ms)^###\s+(CLEANUP-\d+)\s+-\s+.+?(?=^###\s+CLEANUP-\d+\s+-|\z)")
+    foreach ($match in $cleanupMatches) {
+        $section = $match.Value
+        if ($section -notmatch "(?im)^-\s*Planner approval:\s*(approved|yes|approved by .+)") {
+            Add-Finding -Id "BACKLOG-001" -Severity "P1" -Rule "cleanup-without-planner-approval" -Path "07_quality/CLEANUP_BACKLOG.md" -Message "$($match.Groups[1].Value) lacks Planner approval."
+        }
+    }
+}
+
+$tasksPath = Join-Path $Root "02_plan\TASKS.md"
+$executionLogPath = Join-Path $Root "05_review\EXECUTION_LOG.md"
+if (Test-Path -LiteralPath $tasksPath) {
+    $tasksText = Get-Content -Raw -LiteralPath $tasksPath
+    $executionText = if (Test-Path -LiteralPath $executionLogPath) { Get-Content -Raw -LiteralPath $executionLogPath } else { "" }
+    $taskMatches = [regex]::Matches($tasksText, "(?ms)^###\s+(TASK-\d+)\s+-\s+.+?(?=^###\s+TASK-\d+\s+-|\z)")
+    foreach ($match in $taskMatches) {
+        $taskId = $match.Groups[1].Value
+        $body = $match.Value
+        if ($body -match "(?m)^-\s+Status:\s+`?done`?" -and $executionText -notmatch "(?m)^###\s+$([regex]::Escape($taskId))\b") {
+            Add-Finding -Id "EVID-001" -Severity "P1" -Rule "missing-execution-evidence" -Path "02_plan/TASKS.md" -Message "$taskId is done but has no matching execution log entry."
+        }
+    }
+}
+
+$counts = @{
+    P0 = @($findings | Where-Object { $_.Severity -eq "P0" }).Count
+    P1 = @($findings | Where-Object { $_.Severity -eq "P1" }).Count
+    P2 = @($findings | Where-Object { $_.Severity -eq "P2" }).Count
+    P3 = @($findings | Where-Object { $_.Severity -eq "P3" }).Count
+}
+
+$score = 100 - ($counts.P0 * 25) - ($counts.P1 * 10) - ($counts.P2 * 4) - ($counts.P3 * 1)
+if ($score -lt 0) { $score = 0 }
+$status = if ($score -ge 90) { "Green" } elseif ($score -ge 70) { "Yellow" } else { "Red" }
+$scanTime = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+
+foreach ($finding in $findings) {
+    Write-Output ("FINDING {0} {1} {2} {3}" -f $finding.Id, $finding.Severity, $finding.Path, $finding.Message)
+}
+if ($findings.Count -eq 0) {
+    Write-Output "NO_FINDINGS"
+}
+Write-Output ("QUALITY_SCORE {0} {1}" -f $score, $status)
+
+if (-not $NoWrite -and (Test-Path -LiteralPath $qualityDir)) {
+    $reportPath = Join-Path $qualityDir "DRIFT_REPORT.md"
+    $scorePath = Join-Path $qualityDir "QUALITY_SCORECARD.md"
+
+    $report = @(
+        "# Drift Report",
+        "",
+        "Raw scanner findings are written here by `scripts/quality_scan.ps1`.",
+        "",
+        "## Latest Scan",
+        "",
+        "- Scan time: $scanTime",
+        "- Root: $Root",
+        "- Findings: $($findings.Count)",
+        "- Quality score: $score",
+        "- Status: $status",
+        "",
+        "## Findings"
+    )
+    if ($findings.Count -eq 0) {
+        $report += ""
+        $report += "No findings."
+    } else {
+        foreach ($finding in $findings) {
+            $report += ""
+            $report += "### $($finding.Id) - $($finding.Rule)"
+            $report += ""
+            $report += "- Severity: $($finding.Severity)"
+            $report += "- Path: $($finding.Path)"
+            $report += "- Message: $($finding.Message)"
+        }
+    }
+    Set-Content -LiteralPath $reportPath -Value ($report -join [Environment]::NewLine) -Encoding UTF8
+
+    $scorecard = @(
+        "# Quality Scorecard",
+        "",
+        "Lead Planner and cleansing runs use this file to track quality drift over time.",
+        "",
+        "## Current Score",
+        "",
+        "- Last scan: $scanTime",
+        "- Overall score: $score",
+        "- Status: $status",
+        "- Open P0 findings: $($counts.P0)",
+        "- Open P1 findings: $($counts.P1)",
+        "- Open P2 findings: $($counts.P2)",
+        "- Open P3 findings: $($counts.P3)",
+        "- Auto-fix eligible:",
+        "- Requires human judgment:",
+        "- Suppressed findings:",
+        "- Trend: Stable",
+        "- Next recommended cleanup:",
+        "",
+        "## Scoring Rule",
+        "",
+        "Start at 100 and subtract:",
+        "",
+        "- 25 points per P0 structural violation",
+        "- 10 points per P1 workflow violation",
+        "- 4 points per P2 consistency violation",
+        "- 1 point per P3 cosmetic or documentation drift",
+        "- 5 points if the last scan is stale"
+    )
+    Set-Content -LiteralPath $scorePath -Value ($scorecard -join [Environment]::NewLine) -Encoding UTF8
+}

@@ -1,0 +1,360 @@
+param(
+    [string]$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..")).Path
+)
+
+$ErrorActionPreference = "Stop"
+$errors = New-Object System.Collections.Generic.List[string]
+
+function Add-Error {
+    param([string]$Message)
+    $errors.Add($Message) | Out-Null
+}
+
+function Test-RequiredPath {
+    param([string]$RelativePath)
+    $path = Join-Path $Root $RelativePath
+    if (-not (Test-Path -LiteralPath $path)) {
+        Add-Error "Missing required path: $RelativePath"
+    }
+}
+
+function Test-ForbiddenPath {
+    param([string]$RelativePath)
+    $path = Join-Path $Root $RelativePath
+    if (Test-Path -LiteralPath $path) {
+        Add-Error "Forbidden path exists: $RelativePath"
+    }
+}
+
+function Test-TextContains {
+    param(
+        [string]$RelativePath,
+        [string[]]$RequiredText
+    )
+
+    $path = Join-Path $Root $RelativePath
+    if (-not (Test-Path -LiteralPath $path)) {
+        return
+    }
+
+    $text = Get-Content -Raw -LiteralPath $path
+    foreach ($item in $RequiredText) {
+        if ($text -notlike "*$item*") {
+            Add-Error "$RelativePath is missing required text: $item"
+        }
+    }
+}
+
+$requiredPaths = @(
+    "CODEX_ENTRYPOINT.md",
+    "00_instructions",
+    "01_assets",
+    "02_plan",
+    "03_exploration",
+    "04_src",
+    "05_review",
+    "06_output",
+    "07_quality",
+    "08_run_state",
+    "scripts",
+    "tests",
+    "00_instructions\PLANNER_PROMPT_TEMPLATE.md",
+    "00_instructions\Subagent_Intelligence.md",
+    "00_instructions\EXPLORER_PROMPT_TEMPLATE.md",
+    "00_instructions\EXECUTOR_PROMPT_TEMPLATE.md",
+    "00_instructions\REVIEWER_PROMPT_TEMPLATE.md",
+    "00_instructions\AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+    "00_instructions\CLEANSING_RUN_PROMPT_TEMPLATE.md",
+    "00_instructions\VALIDATION_INSTRUCTIONS.md",
+    "02_plan\PLAN.md",
+    "02_plan\TASKS.md",
+    "02_plan\TESTS.md",
+    "02_plan\RISKS.md",
+    "03_exploration\EXPLORATION_LOG.md",
+    "03_exploration\EVIDENCE_MAP.md",
+    "05_review\EXECUTION_LOG.md",
+    "05_review\BLOCKERS.md",
+    "05_review\REVIEW_NOTES.md",
+    "05_review\REVIEWER_REPORT.md",
+    "07_quality\PROJECT_PRINCIPLES.md",
+    "07_quality\GOLDEN_PRINCIPLES.md",
+    "07_quality\PRINCIPLE_CHANGE_LOG.md",
+    "07_quality\DRIFT_REPORT.md",
+    "07_quality\QUALITY_SCORECARD.md",
+    "07_quality\CLEANUP_BACKLOG.md",
+    "07_quality\SUPPRESSIONS.md",
+    "07_quality\CLEANSING_LOG.md",
+    "07_quality\CODEX_SETTINGS_RECOMMENDATIONS.md",
+    "08_run_state\RUN_STATUS.md",
+    "08_run_state\CHECKPOINTS.md",
+    "08_run_state\AUTOMATION_DECISIONS.md",
+    "08_run_state\USER_NOTIFICATION.md",
+    "scripts\quality_scan.ps1",
+    "scripts\test_quality_scan.ps1",
+    "tests\quality_scan\fixtures\README.md"
+)
+
+foreach ($requiredPath in $requiredPaths) {
+    Test-RequiredPath -RelativePath $requiredPath
+}
+
+$forbiddenPaths = @(
+    "AGENTS.md",
+    "VERSION_CONTROL.xlsx",
+    "03_src",
+    "04_review",
+    "05_output",
+    "06_experience",
+    "07_experience"
+)
+
+foreach ($forbiddenPath in $forbiddenPaths) {
+    Test-ForbiddenPath -RelativePath $forbiddenPath
+}
+
+$agentFiles = Get-ChildItem -LiteralPath $Root -Recurse -Force -Filter "AGENTS.md" -ErrorAction SilentlyContinue
+foreach ($agentFile in $agentFiles) {
+    Add-Error "Forbidden AGENTS.md exists: $($agentFile.FullName)"
+}
+
+$promptChecks = @(
+    @{
+        Path = "CODEX_ENTRYPOINT.md"
+        Required = @("07_quality/PROJECT_PRINCIPLES.md", "07_quality/GOLDEN_PRINCIPLES.md", "project_doc_fallback_filenames", "does not use")
+    },
+    @{
+        Path = "00_instructions\PLANNER_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Lead Planner / Orchestrator",
+            "Subagent_Intelligence.md",
+            "Subagent Intelligence Rule",
+            "Local Work Boundary",
+            "must not locally act as Explorer, Executor, or Reviewer",
+            "default",
+            "07_quality",
+            "Project Principles",
+            "Golden Principles",
+            "CLEANUP_BACKLOG",
+            "SUPPRESSIONS",
+            "Codex-facing message",
+            "finalization gate",
+            "approve cleanup backlog items"
+        )
+    },
+    @{
+        Path = "00_instructions\Subagent_Intelligence.md"
+        Required = @(
+            "Subagent intelligence",
+            "low",
+            "medium",
+            "high",
+            "extra high",
+            "Default Policy",
+            "spawned Explorer, Executor, and Reviewer subagents"
+        )
+    },
+    @{
+        Path = "00_instructions\CLEANSING_RUN_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Cleansing Loop",
+            "Subagent_Intelligence.md",
+            "default to",
+            "spawned Executor subagent",
+            "scripts/quality_scan.ps1",
+            "07_quality/CLEANUP_BACKLOG.md",
+            "Auto-Cleanup Gate",
+            "Golden Principles control over Project Principles",
+            "SUPPRESSIONS"
+        )
+    },
+    @{
+        Path = "00_instructions\AUTOMATED_RUN_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Unattended Loop",
+            "Subagent_Intelligence.md",
+            "default is",
+            "requires a spawned subagent",
+            "07_quality",
+            "08_run_state/USER_NOTIFICATION.md",
+            "Codex-facing user notification",
+            "one automatic replan",
+            "Final-If-Validated Output Rule",
+            "unresolved quality finding"
+        )
+    },
+    @{
+        Path = "00_instructions\EXPLORER_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Information Collector / Explorer",
+            "read-only",
+            "07_quality",
+            "drift evidence",
+            "03_exploration/EXPLORATION_LOG.md"
+        )
+    },
+    @{
+        Path = "00_instructions\EXECUTOR_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Executor / Worker",
+            "exactly one task",
+            "07_quality/PROJECT_PRINCIPLES.md",
+            "07_quality/GOLDEN_PRINCIPLES.md",
+            "07_quality/CLEANUP_BACKLOG.md",
+            "project principle candidates",
+            "quality principles checked"
+        )
+    },
+    @{
+        Path = "00_instructions\REVIEWER_PROMPT_TEMPLATE.md"
+        Required = @(
+            "Reviewer",
+            "read-only",
+            "07_quality",
+            "quality principle compliance",
+            "drift was reduced",
+            "Lead Planner"
+        )
+    }
+)
+
+foreach ($check in $promptChecks) {
+    Test-TextContains -RelativePath $check.Path -RequiredText $check.Required
+}
+
+$templateChecks = @(
+    @{ Path = "README.md"; Required = @("07_quality", "Project Principles", "Golden Principles", "CLEANUP_BACKLOG", "Subagent Intelligence", "must not locally perform Explorer, Executor, or Reviewer work", "08_run_state/USER_NOTIFICATION.md") },
+    @{ Path = "CODEX_ENTRYPOINT.md"; Required = @("00_instructions/Subagent_Intelligence.md") },
+    @{ Path = "02_plan\PLAN.md"; Required = @("Project principles", "Golden principles", "Spawned subagent intelligence", "Subagent spawn rules", "Unresolved quality findings") },
+    @{ Path = "02_plan\TASKS.md"; Required = @("07_quality", "CLEANUP_BACKLOG", "Subagent_Intelligence.md", "Spawned subagent intelligence", "Explorer, Executor, and Reviewer work must be performed by spawned subagents", "Project Principles", "Golden Principles", "Unresolved quality findings") },
+    @{ Path = "02_plan\TESTS.md"; Required = @("Project principles checked", "Golden principles checked", "No unresolved quality findings remain") },
+    @{ Path = "05_review\EXECUTION_LOG.md"; Required = @("Quality principles checked", "Project principle candidates", "Unresolved quality findings") },
+    @{ Path = "05_review\REVIEW_NOTES.md"; Required = @("Project principles reviewed", "Golden principles reviewed", "07_quality/PRINCIPLE_CHANGE_LOG.md") },
+    @{ Path = "05_review\REVIEWER_REPORT.md"; Required = @("Quality principle violations", "Cleansing Review Template", "Drift reduced") },
+    @{ Path = "05_review\BLOCKERS.md"; Required = @("Quality principle affected", "08_run_state/USER_NOTIFICATION.md", "Codex-facing message") },
+    @{ Path = "07_quality\GOLDEN_PRINCIPLES.md"; Required = @("GP-001", "GP-002", "GP-003", "GP-004", "GP-005", "GP-006") },
+    @{ Path = "07_quality\PROJECT_PRINCIPLES.md"; Required = @("Project principles may narrow", "Do not duplicate a golden principle") },
+    @{ Path = "07_quality\CLEANUP_BACKLOG.md"; Required = @("Raw scanner findings", "Planner approval") },
+    @{ Path = "07_quality\SUPPRESSIONS.md"; Required = @("Expires", "Review condition") }
+)
+
+foreach ($check in $templateChecks) {
+    Test-TextContains -RelativePath $check.Path -RequiredText $check.Required
+}
+
+$subagentPath = Join-Path $Root "00_instructions\Subagent_Intelligence.md"
+if (Test-Path -LiteralPath $subagentPath) {
+    $subagentText = Get-Content -Raw -LiteralPath $subagentPath
+    $settingMatch = [regex]::Match($subagentText, '(?im)^-\s*Subagent intelligence:\s*`?(low|medium|high|extra high)`?\s*$')
+    if (-not $settingMatch.Success) {
+        Add-Error "00_instructions\Subagent_Intelligence.md must set Subagent intelligence to low, medium, high, or extra high"
+    }
+}
+
+$staleSubagentPhrases = @(
+    "spawn/delegation plus selected intelligence",
+    "Record every spawn/delegation, subagent intelligence value",
+    "for each spawn/delegation",
+    ("same" + "-chat"),
+    ("role " + "switching"),
+    ("Subagent intelligence if " + "spawned"),
+    ("N" + "/A")
+)
+foreach ($relative in @("README.md", "00_instructions", "02_plan", "08_run_state")) {
+    $path = Join-Path $Root $relative
+    if (Test-Path -LiteralPath $path) {
+        $files = if ((Get-Item -LiteralPath $path).PSIsContainer) { Get-ChildItem -LiteralPath $path -Recurse -File -Filter "*.md" } else { @(Get-Item -LiteralPath $path) }
+        foreach ($file in $files) {
+            $text = Get-Content -Raw -LiteralPath $file.FullName
+            foreach ($phrase in $staleSubagentPhrases) {
+                if ($text -like "*$phrase*") {
+                    Add-Error "Stale subagent intelligence wording remains in $($file.FullName): $phrase"
+                }
+            }
+        }
+    }
+}
+
+$oldReferenceFiles = @()
+foreach ($relative in @("README.md", "CODEX_ENTRYPOINT.md", "00_instructions", "02_plan", "05_review", "08_run_state", "07_quality")) {
+    $path = Join-Path $Root $relative
+    if (Test-Path -LiteralPath $path) {
+        if ((Get-Item -LiteralPath $path).PSIsContainer) {
+            $oldReferenceFiles += Get-ChildItem -LiteralPath $path -Recurse -File -Filter "*.md"
+        } else {
+            $oldReferenceFiles += Get-Item -LiteralPath $path
+        }
+    }
+}
+
+$oldPattern = "07_experience|PROJECT_LESSONS\.md|LONG_TERM_LESSONS\.md|long-term lessons|experience lessons"
+foreach ($file in $oldReferenceFiles) {
+    $text = Get-Content -Raw -LiteralPath $file.FullName
+    if ($text -match $oldPattern) {
+        Add-Error "Old experience-layer reference remains in $($file.FullName)"
+    }
+}
+
+$tasksPath = Join-Path $Root "02_plan\TASKS.md"
+if (Test-Path -LiteralPath $tasksPath) {
+    $tasksText = Get-Content -Raw -LiteralPath $tasksPath
+    $executionLogPath = Join-Path $Root "05_review\EXECUTION_LOG.md"
+    $blockersPath = Join-Path $Root "05_review\BLOCKERS.md"
+    $executionLogText = if (Test-Path -LiteralPath $executionLogPath) { Get-Content -Raw -LiteralPath $executionLogPath } else { "" }
+    $blockersText = if (Test-Path -LiteralPath $blockersPath) { Get-Content -Raw -LiteralPath $blockersPath } else { "" }
+    $taskMatches = [regex]::Matches($tasksText, "(?ms)^###\s+(TASK-\d+)\s+-\s+(.+?)(?=^###\s+TASK-\d+\s+-|\z)")
+    $inProgressCount = 0
+
+    foreach ($match in $taskMatches) {
+        $taskId = $match.Groups[1].Value
+        $body = $match.Groups[0].Value
+        $fields = @(
+            "Status",
+            "Goal",
+            "Scope",
+            "Input files",
+            "Output files",
+            "Allowed directories",
+            "Spawned subagent intelligence",
+            "Steps",
+            "Acceptance criteria",
+            "Validation result",
+            "Reviewer blocking findings",
+            "Unresolved quality findings",
+            "Finalization decision",
+            "Stop reason",
+            "Rollback",
+            "Notes for Executor"
+        )
+
+        foreach ($field in $fields) {
+            if ($body -notmatch "(?m)^-\s+$([regex]::Escape($field)):" -and $body -notmatch "(?m)^-\s+$([regex]::Escape($field))\s*$") {
+                Add-Error "$taskId is missing field: $field"
+            }
+        }
+
+        $statusMatch = [regex]::Match($body, '(?m)^-\s+Status:\s+`?(todo|in_progress|blocked|done)`?')
+        if (-not $statusMatch.Success) {
+            Add-Error "$taskId has missing or invalid status"
+        } elseif ($statusMatch.Groups[1].Value -eq "in_progress") {
+            $inProgressCount++
+        } elseif ($statusMatch.Groups[1].Value -eq "done" -and $executionLogText -notmatch [regex]::Escape($taskId)) {
+            Add-Error "$taskId is done but has no matching execution log entry"
+        } elseif ($statusMatch.Groups[1].Value -eq "blocked" -and $blockersText -notmatch [regex]::Escape($taskId)) {
+            Add-Error "$taskId is blocked but has no matching blocker entry"
+        }
+    }
+
+    if ($inProgressCount -gt 1) {
+        Add-Error "Only one task may be in_progress unless the Lead Planner explicitly assigns non-overlapping write scopes; found $inProgressCount"
+    }
+}
+
+if ($errors.Count -gt 0) {
+    Write-Host "Workspace validation failed:" -ForegroundColor Red
+    foreach ($errorItem in $errors) {
+        Write-Host " - $errorItem" -ForegroundColor Red
+    }
+    exit 1
+}
+
+Write-Host "Workspace validation passed." -ForegroundColor Green

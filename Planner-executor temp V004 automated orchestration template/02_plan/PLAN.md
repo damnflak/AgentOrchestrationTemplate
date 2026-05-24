@@ -1,0 +1,52 @@
+# PLAN
+
+Lead Planner owns this file. Subagents read it for context but do not revise it.
+
+## Goal
+
+Describe the user goal in one short paragraph.
+
+## Current Inputs
+
+- Initial instructions:
+- Key assets:
+- Explorer findings:
+- Existing source or prior work:
+
+## Scope
+
+- In scope:
+- Out of scope:
+
+## Approach
+
+- Smallest working version:
+- Exploration strategy:
+- Implementation path:
+- Review strategy:
+
+## Delegation
+
+- Explorer needed:
+- Executor task sequence:
+- Reviewer needed:
+- Automated run mode:
+- Subagent spawn/delegation rules:
+- Checkpoint cadence:
+
+## Constraints And Assumptions
+
+- Constraints:
+- Assumptions:
+
+## Acceptance Criteria
+
+- [ ]
+- [ ]
+
+## Finalization Gate
+
+- Validation result:
+- Reviewer blocking findings:
+- Finalization decision:
+- Stop reason:

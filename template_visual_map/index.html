@@ -1,0 +1,2593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Orchestration Template Evolution Map</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18212f;
+      --muted: #5a6678;
+      --line: #d8dee8;
+      --panel: #ffffff;
+      --panel-2: #f6f8fb;
+      --blue: #1f5fbf;
+      --teal: #0c7a75;
+      --green: #23744c;
+      --amber: #9a5b00;
+      --red: #b42318;
+      --violet: #6554c0;
+      --shadow: 0 12px 28px rgba(24, 33, 47, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    .content, .panel, .stat, .version-card, .recommendation, .function-node,
+    .focus-layout, .focus-layout > *, .timeline-wrap, .matrix-wrap, .rule-row,
+    .alert, td, th, summary, li, p, h1, h2, h3 { min-width: 0; overflow-wrap: anywhere; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #eef2f7;
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+    .app-shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: #111827;
+      color: #f8fafc;
+      padding: 22px 18px;
+      border-right: 1px solid #263244;
+    }
+    .brand { display: grid; gap: 8px; margin-bottom: 22px; }
+    .brand h1 { margin: 0; font-size: 21px; line-height: 1.15; letter-spacing: 0; }
+    .brand p { margin: 0; color: #cbd5e1; font-size: 13px; }
+    .nav { display: grid; gap: 6px; }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: #dbeafe;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .nav a:hover, .nav a:focus { background: #1f2937; outline: 0; }
+    .side-note {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #d8dee8;
+      background: #182235;
+      font-size: 12px;
+    }
+    main { min-width: 0; }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 28px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .topbar strong { font-size: 14px; }
+    .topbar .meta { color: var(--muted); font-size: 13px; }
+    .content { padding: 28px; max-width: 1480px; margin: 0 auto; }
+    section { margin-bottom: 28px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+    .section-head h2 { margin: 0; font-size: 24px; letter-spacing: 0; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); max-width: 850px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .stat, .panel, .version-card, .recommendation, .function-node {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .stat { padding: 14px; min-height: 94px; }
+    .stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat strong { display: block; margin-top: 6px; font-size: 28px; line-height: 1.1; }
+    .stat p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .panel { padding: 18px; }
+    .alert {
+      border: 1px solid #f4b4a9;
+      background: #fff7f5;
+      color: #7a271a;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: start;
+    }
+    .alert strong { display: block; margin-bottom: 3px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid transparent;
+    }
+    .badge.pass { color: #14532d; background: #dcfce7; border-color: #bbf7d0; }
+    .badge.fail { color: #7f1d1d; background: #fee2e2; border-color: #fecaca; }
+    .badge.warn { color: #78350f; background: #fef3c7; border-color: #fde68a; }
+    .badge.neutral { color: #334155; background: #e2e8f0; border-color: #cbd5e1; }
+    .badge.blue { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
+    .timeline-wrap { overflow-x: auto; padding: 4px 2px 12px; }
+    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(12, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
+    .timeline-item {
+      position: relative;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 154px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .timeline-item:hover, .timeline-item:focus { transform: translateY(-2px); border-color: var(--blue); box-shadow: 0 14px 24px rgba(31, 95, 191, 0.13); outline: 0; }
+    .timeline-item.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 95, 191, 0.14); }
+    .timeline-item::after {
+      content: "";
+      position: absolute;
+      top: 25px;
+      right: -11px;
+      width: 11px;
+      height: 2px;
+      background: #aeb8c7;
+    }
+    .timeline-item:last-child::after { display: none; }
+    .timeline-item h3 { margin: 0 0 5px; font-size: 16px; }
+    .timeline-item p { margin: 0; color: var(--muted); font-size: 12px; }
+    .timeline-change { margin-top: 8px; font-size: 12px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .focus-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: 14px; }
+    .focus-title { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .focus-title h3 { margin: 0; font-size: 22px; }
+    .focus-list { display: grid; gap: 8px; padding: 0; margin: 12px 0 0; list-style: none; }
+    .focus-list li { padding: 8px 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+    .mindmap {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .function-node {
+      padding: 14px;
+      min-height: 145px;
+      border-top: 4px solid var(--teal);
+    }
+    .function-node:nth-child(3n+1) { border-top-color: var(--blue); }
+    .function-node:nth-child(3n+2) { border-top-color: var(--green); }
+    .function-node:nth-child(3n) { border-top-color: var(--violet); }
+    .function-node h3 { margin: 0 0 7px; font-size: 16px; }
+    .function-node p { margin: 0; color: var(--muted); font-size: 13px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .controls input, .controls select {
+      border: 1px solid #b8c2d0;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 38px;
+      padding: 8px 10px;
+    }
+    .controls input { min-width: min(100%, 280px); flex: 1 1 280px; }
+    .version-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .version-card { padding: 14px; display: grid; gap: 11px; align-content: start; }
+    .version-card h3 { margin: 0; font-size: 18px; }
+    .version-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .card-head { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 23px;
+      padding: 3px 7px;
+      background: #f1f5f9;
+      border: 1px solid #d9e1ec;
+      border-radius: 999px;
+      color: #334155;
+      font-size: 12px;
+    }
+    details { border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; }
+    summary { cursor: pointer; padding: 9px 10px; font-weight: 650; font-size: 13px; }
+    details ul { margin: 0; padding: 0 10px 10px 28px; color: var(--muted); font-size: 13px; }
+    .matrix-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: var(--shadow); }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; font-size: 13px; }
+    th { background: #f8fafc; position: sticky; top: 0; z-index: 1; }
+    tr:last-child td { border-bottom: 0; }
+    th:last-child, td:last-child { border-right: 0; }
+    .yes { color: var(--green); font-weight: 750; }
+    .no { color: #9aa4b2; }
+    .comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .compare-list { margin: 0; padding-left: 20px; color: var(--muted); }
+    .compare-list li { margin: 6px 0; }
+    .recommendation { padding: 14px; }
+    .recommendation h3 { margin: 8px 0 6px; font-size: 16px; }
+    .recommendation p { margin: 0; color: var(--muted); font-size: 13px; }
+    .source-rules { display: grid; gap: 8px; }
+    .rule-row { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .rule-row:last-child { border-bottom: 0; }
+    .rule-row strong { font-size: 13px; }
+    .rule-row span { color: var(--muted); font-size: 13px; }
+    .footer { color: var(--muted); font-size: 12px; padding: 8px 0 22px; }
+    .hidden { display: none !important; }
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .topbar { position: static; }
+      .grid-4, .grid-3, .version-grid, .mindmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .focus-layout, .comparison { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .content, .topbar { padding: 16px; }
+      .topbar { align-items: start; flex-direction: column; }
+      .nav { grid-template-columns: 1fr 1fr; }
+      .grid-4, .grid-3, .grid-2, .version-grid, .mindmap { grid-template-columns: 1fr; }
+      .rule-row { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .timeline { min-width: 920px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>Template Evolution Map</h1>
+        <p>Plain-English guide to the orchestration templates from V000 to V011.</p>
+      </div>
+      <nav class="nav" aria-label="Page sections">
+        <a href="#overview">Overview</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#functions">Function Map</a>
+        <a href="#versions">Version Cards</a>
+        <a href="#matrix">Matrix</a>
+        <a href="#compare">V000 to V011</a>
+        <a href="#recommendations">Recommendations</a>
+        <a href="#sources">Source Rules</a>
+      </nav>
+      <div class="side-note">
+        Sources are separated: workbook for intended history, folder scan for current structure, validator output for current health.
+      </div>
+    </aside>
+    <main>
+      <div class="topbar">
+        <div>
+          <strong>Agent Orchestration Template Family</strong>
+          <div class="meta">Generated 2026-05-24 22:13 from E:\AI Projects\AgentOrchestrationTemplate</div>
+        </div>
+        <span class="badge pass">V011 clean baseline</span>
+      </div>
+
+      <div class="content">
+        <section id="overview">
+          <div class="section-head">
+            <div>
+              <h2>Overview</h2>
+              <p>This page explains what each template version is for, what function parts it contains, and how the design changed over time.</p>
+            </div>
+          </div>
+          <div class="grid-4">
+            <div class="stat"><span>Versions</span><strong>12</strong><p>Expected: V000 through V011.</p></div>
+            <div class="stat"><span>Live validators</span><strong>12/12</strong><p>All current validators pass.</p></div>
+            <div class="stat"><span>Latest version</span><strong>V011</strong><p>Stale subagent recovery template</p></div>
+            <div class="stat"><span>Current direction</span><strong>No separate evidence role</strong><p>Executor owns bounded evidence and inventory tasks.</p></div>
+          </div>
+        </section>
+
+        <section id="health">
+          <div class="panel">
+            <span class="badge pass">Clean baseline</span>
+            <div>
+              <strong>V011 is the current clean baseline</strong>
+              <span>The README wording issue was corrected by replacing the validator-flagged phrase with no separate evidence-gathering role wording. The live V011 validator now passes.</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="timeline">
+          <div class="section-head">
+            <div>
+              <h2>Version Timeline</h2>
+              <p>Click a version to focus the explanation below. Think of this as the product roadmap of your template system.</p>
+            </div>
+          </div>
+          <div class="timeline-wrap">
+            <div class="timeline" id="timelineItems"></div>
+          </div>
+          <div class="focus-layout">
+            <div class="panel" id="focusPanel"></div>
+            <div class="panel" id="focusStructure"></div>
+          </div>
+        </section>
+
+        <section id="functions">
+          <div class="section-head">
+            <div>
+              <h2>Function Map</h2>
+              <p>Each node is a capability layer. Early versions add basic control; later versions add automation, quality, and subagent governance.</p>
+            </div>
+          </div>
+          <div class="mindmap" id="functionMap"></div>
+        </section>
+
+        <section id="versions">
+          <div class="section-head">
+            <div>
+              <h2>Version Cards</h2>
+              <p>Use these cards to inspect what parts exist in each version without opening every folder manually.</p>
+            </div>
+          </div>
+          <div class="controls">
+            <input id="versionSearch" type="search" placeholder="Search versions, functions, folders, or notes" aria-label="Search versions">
+            <select id="featureFilter" aria-label="Feature filter"></select>
+          </div>
+          <div class="version-grid" id="versionCards"></div>
+        </section>
+
+        <section id="matrix">
+          <div class="section-head">
+            <div>
+              <h2>Function Matrix</h2>
+              <p>This table shows when each major capability appears, disappears, or changes responsibility.</p>
+            </div>
+          </div>
+          <div class="matrix-wrap" id="matrixWrap"></div>
+        </section>
+
+        <section id="compare">
+          <div class="section-head">
+            <div>
+              <h2>V000 to V011</h2>
+              <p>The original template was a two-role workspace. The newest template is a governed orchestration system with quality checks, run state, and recovery rules.</p>
+            </div>
+          </div>
+          <div class="comparison">
+            <div class="panel">
+              <h3>V000 Original</h3>
+              <ul class="compare-list">
+                <li>Manual Planner and Executor split.</li>
+                <li>No experience, quality, automation, or run-state layer.</li>
+                <li>Simple structure: instructions, assets, plan, source, review, output, scripts.</li>
+                <li>Validation focuses on base workspace structure.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>V011 Latest Intended Direction</h3>
+              <ul class="compare-list">
+                <li>Lead Planner orchestrates work and decisions.</li>
+                <li>Executor and Reviewer work should be handled by spawned subagents.</li>
+                <li>The separate evidence-gathering role has been removed; evidence work belongs in Executor tasks.</li>
+                <li>Quality and run-state folders support cleansing, automated runs, and recovery.</li>
+                <li>Current status: README wording issue corrected; live validator passes.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="recommendations">
+          <div class="section-head">
+            <div>
+              <h2>Recommendations</h2>
+              <p>Practical next steps based on the current evolution, not abstract architecture advice.</p>
+            </div>
+          </div>
+          <div class="grid-3" id="recommendationGrid"></div>
+        </section>
+
+        <section id="sources">
+          <div class="section-head">
+            <div>
+              <h2>Source Rules</h2>
+              <p>These are the workbook rules that govern how the template family should keep evolving.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="source-rules" id="sourceRules"></div>
+          </div>
+        </section>
+
+        <div class="footer">Static HTML artifact. No external libraries or network resources are required.</div>
+      </div>
+    </main>
+  </div>
+
+  <script id="template-data" type="application/json">{
+  "generatedAt": "2026-05-24 22:13",
+  "root": "E:\\AI Projects\\AgentOrchestrationTemplate",
+  "versionCount": 12,
+  "versions": [
+    {
+      "id": "V000",
+      "name": "Original",
+      "status": "Original",
+      "created": "2026-05-17",
+      "source": "N/A",
+      "mainChange": "Original baseline of the manual Planner/Executor orchestration template before future changes.",
+      "changedAreas": "Template root; 00_instructions; 01_assets; 02_plan; 03_src; 04_review; 05_output; scripts",
+      "workbookValidation": "Workspace validator to be run after future changes",
+      "approval": "Original baseline",
+      "notes": "Control workbook moved to mother folder so it is not copied into real project workspaces. Original tracked template folder: E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp oringal ver",
+      "changes": [
+        {
+          "Version ID": "V000",
+          "Change Item": "Baseline capture",
+          "Change Type": "Original baseline",
+          "File / Folder": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp oringal ver",
+          "Before": "N/A",
+          "After": "Current template marked as original version",
+          "Reason": "Create a clear starting point before ongoing changes",
+          "Evidence Location": "Mother folder VERSION_CONTROL.xlsx; tracked template folder",
+          "Notes": "Workbook belongs in the mother folder and tracks template versions from outside the copied project folder."
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp oringal ver",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp oringal ver",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output"
+        ],
+        "rootFiles": [
+          "README.md"
+        ],
+        "instructionFiles": [
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [],
+        "runStateFiles": [],
+        "fileCount": 14,
+        "sizeKb": 13.8,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": false,
+          "explorer": false,
+          "reviewer": false,
+          "automation": false,
+          "quality": false,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": true,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V001",
+      "name": "Experience template",
+      "status": "Approved",
+      "created": "2026-05-18",
+      "source": "V000",
+      "mainChange": "Added 06_experience lesson layer and updated Planner/Executor workflow to check lessons before planning/execution.",
+      "changedAreas": "06_experience; README.md; 00_instructions; 02_plan/TASKS.md; 04_review/EXECUTION_LOG.md; scripts/validate_workspace.ps1",
+      "workbookValidation": "Passed - workspace validator passed",
+      "approval": "Needs Review",
+      "notes": "V001 is a sibling template copy. VERSION_CONTROL.xlsx remains only in the mother folder.",
+      "changes": [
+        {
+          "Version ID": "V001",
+          "Change Item": "Create experience folder",
+          "Change Type": "Folder structure change",
+          "File / Folder": "06_experience",
+          "Before": "No experience folder in V000",
+          "After": "Added README.md, PROJECT_LESSONS.md, LONG_TERM_LESSONS.md",
+          "Reason": "Store narrow reusable lessons for agents",
+          "Evidence Location": "V001 template folder",
+          "Notes": "Planner owns final lesson classification"
+        },
+        {
+          "Version ID": "V001",
+          "Change Item": "Update role prompts",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions",
+          "Before": "Planner/Executor prompts did not require lesson check",
+          "After": "Both roles read 06_experience before planning/executing",
+          "Reason": "Prevent repeated mistakes across tasks",
+          "Evidence Location": "PLANNER_PROMPT_TEMPLATE.md; EXECUTOR_PROMPT_TEMPLATE.md",
+          "Notes": "Executor proposes candidates only"
+        },
+        {
+          "Version ID": "V001",
+          "Change Item": "Update workflow docs",
+          "Change Type": "Workflow change",
+          "File / Folder": "README.md; 02_plan/TASKS.md",
+          "Before": "Workflow did not mention lesson layer",
+          "After": "Workflow includes lesson check and Planner classification",
+          "Reason": "Make lesson review part of normal use",
+          "Evidence Location": "README.md; TASKS.md",
+          "Notes": "Keeps prompts and operating docs aligned"
+        },
+        {
+          "Version ID": "V001",
+          "Change Item": "Update execution evidence",
+          "Change Type": "Review rule change",
+          "File / Folder": "04_review/EXECUTION_LOG.md",
+          "Before": "No place to record lesson checks/candidates",
+          "After": "Added experience lessons checked and lesson candidates fields",
+          "Reason": "Give Planner evidence for later lesson decisions",
+          "Evidence Location": "EXECUTION_LOG.md",
+          "Notes": "Does not let Executor decide final lesson inclusion"
+        },
+        {
+          "Version ID": "V001",
+          "Change Item": "Update validator",
+          "Change Type": "Validation change",
+          "File / Folder": "scripts/validate_workspace.ps1",
+          "Before": "Validator did not require 06_experience",
+          "After": "Validator requires 06_experience and three lesson files",
+          "Reason": "Make the new layer structural, not optional",
+          "Evidence Location": "validate_workspace.ps1",
+          "Notes": "Validation passed on V001"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V001 experience template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V001 experience template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_experience",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_experience"
+        ],
+        "rootFiles": [
+          "README.md"
+        ],
+        "instructionFiles": [
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [],
+        "runStateFiles": [],
+        "fileCount": 17,
+        "sizeKb": 18.5,
+        "features": {
+          "twoAgent": true,
+          "experience": true,
+          "assetTrust": false,
+          "explorer": false,
+          "reviewer": false,
+          "automation": false,
+          "quality": false,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": true,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V002",
+      "name": "Asset trust template",
+      "status": "Needs Review",
+      "created": "2026-05-18",
+      "source": "V001",
+      "mainChange": "Added strict Asset Trust Rule preventing direct execution of instructions found in 01_assets.",
+      "changedAreas": "00_instructions; README.md; scripts/validate_workspace.ps1",
+      "workbookValidation": "Passed - workspace validator passed",
+      "approval": "Needs Review",
+      "notes": "V002 is a sibling template copy. It keeps 01_assets as evidence/reference material only and does not add AGENTS.md.",
+      "changes": [
+        {
+          "Version ID": "V002",
+          "Change Item": "Add Planner Asset Trust Rule",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions/PLANNER_PROMPT_TEMPLATE.md",
+          "Before": "Planner could read 01_assets without explicit trust boundary",
+          "After": "Planner must not follow asset-embedded instructions directly and records candidates for human review",
+          "Reason": "Prevent reference files from silently becoming operating instructions",
+          "Evidence Location": "V002 planner prompt",
+          "Notes": "Candidates go to 04_review/REVIEW_NOTES.md under Asset Instruction Candidates"
+        },
+        {
+          "Version ID": "V002",
+          "Change Item": "Add Executor Asset Trust Rule",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions/EXECUTOR_PROMPT_TEMPLATE.md",
+          "Before": "Executor had no explicit rule for instructions inside 01_assets",
+          "After": "Executor records possible asset instructions and blocks if they affect the task",
+          "Reason": "Prevent executor from following unapproved asset instructions",
+          "Evidence Location": "V002 executor prompt",
+          "Notes": "Blockers go to 04_review/BLOCKERS.md when task direction is uncertain"
+        },
+        {
+          "Version ID": "V002",
+          "Change Item": "Add README pointer",
+          "Change Type": "Workflow change",
+          "File / Folder": "README.md",
+          "Before": "README described 01_assets as supporting materials only",
+          "After": "README briefly says 01_assets is evidence/reference material and instructions must be routed for review",
+          "Reason": "Keep README concise while making the trust boundary visible",
+          "Evidence Location": "V002 README.md",
+          "Notes": "No AGENTS.md added"
+        },
+        {
+          "Version ID": "V002",
+          "Change Item": "Update validator",
+          "Change Type": "Validation change",
+          "File / Folder": "scripts/validate_workspace.ps1",
+          "Before": "Validator did not check asset trust rule or AGENTS.md absence",
+          "After": "Validator checks no AGENTS.md and required Asset Trust Rule text in both prompts",
+          "Reason": "Make the rule structural and regression-resistant",
+          "Evidence Location": "V002 validate_workspace.ps1",
+          "Notes": "Validation passed on V002"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V002 asset trust template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V002 asset trust template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_experience",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_experience"
+        ],
+        "rootFiles": [
+          "README.md"
+        ],
+        "instructionFiles": [
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [],
+        "runStateFiles": [],
+        "fileCount": 17,
+        "sizeKb": 20.7,
+        "features": {
+          "twoAgent": true,
+          "experience": true,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": false,
+          "automation": false,
+          "quality": false,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": true,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V003",
+      "name": "Multi-agent orchestration template",
+      "status": "Needs Review",
+      "created": "2026-05-18",
+      "source": "V002",
+      "mainChange": "Added Lead Planner / Explorer / Executor / Reviewer architecture with separated exploration and review records.",
+      "changedAreas": "00_instructions; 02_plan; 03_exploration; 04_src; 05_review; 06_output; 07_experience; scripts/validate_workspace.ps1",
+      "workbookValidation": "Passed - workspace validator passed",
+      "approval": "Needs Review",
+      "notes": "V003 renumbers workspace folders, separates Explorer findings from review logs, and enforces role boundaries in validation.",
+      "changes": [
+        {
+          "Version ID": "V003",
+          "Change Item": "Renumber workspace folders",
+          "Change Type": "Folder structure change",
+          "File / Folder": "03_exploration; 04_src; 05_review; 06_output; 07_experience",
+          "Before": "V002 used 03_src, 04_review, 05_output, 06_experience",
+          "After": "V003 separates exploration, source, review, output, and experience folders",
+          "Reason": "Align folder structure to multi-agent roles",
+          "Evidence Location": "V003 template folder",
+          "Notes": "Validator rejects old V002 folder names"
+        },
+        {
+          "Version ID": "V003",
+          "Change Item": "Add Explorer role",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions/EXPLORER_PROMPT_TEMPLATE.md; 03_exploration",
+          "Before": "No dedicated Explorer role",
+          "After": "Explorer is read-only and writes only exploration logs/evidence maps",
+          "Reason": "Keep evidence gathering separate from review decisions",
+          "Evidence Location": "EXPLORER_PROMPT_TEMPLATE.md; EXPLORATION_LOG.md; EVIDENCE_MAP.md",
+          "Notes": "Explorer findings are not approval decisions"
+        },
+        {
+          "Version ID": "V003",
+          "Change Item": "Add Reviewer role",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions/REVIEWER_PROMPT_TEMPLATE.md; 05_review/REVIEWER_REPORT.md",
+          "Before": "No dedicated Reviewer role",
+          "After": "Reviewer is read-only and writes review findings only",
+          "Reason": "Separate independent review from planning and execution",
+          "Evidence Location": "REVIEWER_PROMPT_TEMPLATE.md; REVIEWER_REPORT.md",
+          "Notes": "Lead Planner still accepts or rejects output"
+        },
+        {
+          "Version ID": "V003",
+          "Change Item": "Update Lead Planner and Executor roles",
+          "Change Type": "Workflow change",
+          "File / Folder": "PLANNER_PROMPT_TEMPLATE.md; EXECUTOR_PROMPT_TEMPLATE.md; TASKS.md",
+          "Before": "Planner/Executor-only workflow",
+          "After": "Lead Planner owns delegation and decisions; Executor remains one-task write-limited",
+          "Reason": "Make role authority explicit and reduce coordination errors",
+          "Evidence Location": "V003 prompt templates and TASKS.md",
+          "Notes": "Avoid parallel write-heavy work unless scopes are non-overlapping"
+        },
+        {
+          "Version ID": "V003",
+          "Change Item": "Update review and exploration templates",
+          "Change Type": "Review rule change",
+          "File / Folder": "03_exploration; 05_review",
+          "Before": "Exploration and review were not separated",
+          "After": "Exploration logs and evidence maps live outside review logs",
+          "Reason": "Avoid mixing source discovery with review decisions",
+          "Evidence Location": "EXPLORATION_LOG.md; EVIDENCE_MAP.md; REVIEWER_REPORT.md",
+          "Notes": "05_review holds execution, blockers, planner notes, and reviewer report"
+        },
+        {
+          "Version ID": "V003",
+          "Change Item": "Update validator",
+          "Change Type": "Validation change",
+          "File / Folder": "scripts/validate_workspace.ps1",
+          "Before": "Validator enforced V002 folder structure",
+          "After": "Validator requires V003 folders/files, rejects old folders and AGENTS.md, and checks role prompt text",
+          "Reason": "Make multi-agent architecture structural and regression-resistant",
+          "Evidence Location": "V003 validate_workspace.ps1",
+          "Notes": "Validation passed on V003"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V003 multi-agent orchestration template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V003 multi-agent orchestration template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_experience",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_experience"
+        ],
+        "rootFiles": [
+          "README.md"
+        ],
+        "instructionFiles": [
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [],
+        "runStateFiles": [],
+        "fileCount": 22,
+        "sizeKb": 27.0,
+        "features": {
+          "twoAgent": true,
+          "experience": true,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": false,
+          "quality": false,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V004",
+      "name": "Automated orchestration template",
+      "status": "Needs Review",
+      "created": "2026-05-18",
+      "source": "V003",
+      "mainChange": "Added unattended long-running automation workflow with run state, subagent spawning, one auto-replan per blocker, Codex-facing user notification, and final-if-validated output rule.",
+      "changedAreas": "08_run_state; 00_instructions; 02_plan; 05_review; scripts/validate_workspace.ps1; README.md",
+      "workbookValidation": "Passed - V004 workspace validator passed",
+      "approval": "Needs Review",
+      "notes": "V004 supports unattended runs and requires USER_NOTIFICATION plus a Codex-facing message when human judgment is needed.",
+      "changes": [
+        {
+          "Version ID": "V004",
+          "Change Item": "Add run-state folder",
+          "Change Type": "Folder structure change",
+          "File / Folder": "08_run_state",
+          "Before": "V003 had no persistent automation state folder",
+          "After": "Added RUN_STATUS.md, CHECKPOINTS.md, AUTOMATION_DECISIONS.md, and USER_NOTIFICATION.md",
+          "Reason": "Make hours-long runs resumable and make human-decision blockers visible",
+          "Evidence Location": "V004 08_run_state files",
+          "Notes": "USER_NOTIFICATION.md is the human-facing blocker notice source"
+        },
+        {
+          "Version ID": "V004",
+          "Change Item": "Add automated run prompt",
+          "Change Type": "Prompt change",
+          "File / Folder": "00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "Before": "V003 had manual multi-agent prompts only",
+          "After": "Added unattended loop covering plan, spawn, explore, execute, validate, review, checkpoint, and continue",
+          "Reason": "Give Lead Planner a clear operating prompt for long unattended runs",
+          "Evidence Location": "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "Notes": "Includes one automatic replan per blocker and final-if-validated output rule"
+        },
+        {
+          "Version ID": "V004",
+          "Change Item": "Update role prompts",
+          "Change Type": "Prompt change",
+          "File / Folder": "PLANNER, EXPLORER, EXECUTOR, REVIEWER prompt templates",
+          "Before": "V003 role boundaries did not include automation state or notification duties",
+          "After": "Planner may spawn bounded subagents; all roles reference automated run expectations and finalization evidence",
+          "Reason": "Make subagent spawning and narrow role responsibilities explicit during automation",
+          "Evidence Location": "00_instructions prompt templates",
+          "Notes": "Planner owns automation decisions; subagents stay narrow"
+        },
+        {
+          "Version ID": "V004",
+          "Change Item": "Update workflow and review templates",
+          "Change Type": "Workflow / review rule change",
+          "File / Folder": "README.md; 02_plan; 05_review",
+          "Before": "V003 did not include finalization-gate fields or Codex notification flow",
+          "After": "Added validation result, reviewer blocking findings, finalization decision, stop reason, checkpoint, and notification fields",
+          "Reason": "Prevent silent blocked runs and unsafe final output movement",
+          "Evidence Location": "README.md; PLAN.md; TASKS.md; TESTS.md; review templates",
+          "Notes": "Human-decision blockers must be mirrored to USER_NOTIFICATION.md and surfaced in Codex"
+        },
+        {
+          "Version ID": "V004",
+          "Change Item": "Update validator",
+          "Change Type": "Validation change",
+          "File / Folder": "scripts/validate_workspace.ps1",
+          "Before": "V003 validator enforced multi-agent structure only",
+          "After": "Validator requires 08_run_state, automated prompt, subagent-spawn authority, notification rules, finalization fields, no AGENTS.md, and no old folders",
+          "Reason": "Make V004 automation rules structural and regression-resistant",
+          "Evidence Location": "V004 validate_workspace.ps1",
+          "Notes": "Validation passed on V004"
+        },
+        {
+          "Version ID": "V004",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V003",
+          "After": "Added V004 version row and change-detail rows",
+          "Reason": "Preserve clear history of template versions and changes",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V004 automated orchestration template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V004 automated orchestration template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_experience",
+          "08_run_state",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_experience",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 27,
+        "sizeKb": 42.3,
+        "features": {
+          "twoAgent": true,
+          "experience": true,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": false,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V005",
+      "name": "Cleansing template",
+      "status": "Needs Review",
+      "created": "2026-05-18",
+      "source": "V004",
+      "mainChange": "Replaced the experience layer with unified project/golden quality principles and added a non-destructive cleansing loop with drift scan, scorecard, backlog, suppressions, and scanner tests.",
+      "changedAreas": "07_quality; CODEX_ENTRYPOINT.md; 00_instructions; 02_plan; 05_review; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; tests; scripts/validate_workspace.ps1; README.md",
+      "workbookValidation": "Passed - V005 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "V005 removes 07_experience and long-term lessons. Project-specific lessons are now project principles in 07_quality; reusable rules are golden principles.",
+      "changes": [
+        {
+          "Version ID": "V005",
+          "Change Item": "Replace experience layer",
+          "Change Type": "Folder structure change",
+          "File / Folder": "07_experience -> 07_quality",
+          "Before": "V004 used 07_experience with project and long-term lesson files",
+          "After": "V005 removes 07_experience and adds 07_quality for project and golden principles",
+          "Reason": "Avoid conflict between lessons and principles by using one quality folder",
+          "Evidence Location": "V005 folder structure",
+          "Notes": "No LONG_TERM_LESSONS.md remains"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Add quality principle registry",
+          "Change Type": "Quality rule change",
+          "File / Folder": "07_quality/PROJECT_PRINCIPLES.md; GOLDEN_PRINCIPLES.md; PRINCIPLE_CHANGE_LOG.md",
+          "Before": "No structured quality principle registry",
+          "After": "Added project principles, golden principles, and principle lifecycle log",
+          "Reason": "Encode reusable mechanical quality rules and project-specific exceptions clearly",
+          "Evidence Location": "07_quality files",
+          "Notes": "Golden principles control unless suppression or human exception exists"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Add cleansing records",
+          "Change Type": "Workflow / review rule change",
+          "File / Folder": "07_quality/DRIFT_REPORT.md; QUALITY_SCORECARD.md; CLEANUP_BACKLOG.md; SUPPRESSIONS.md; CLEANSING_LOG.md",
+          "Before": "No drift report, scorecard, cleanup backlog, suppressions, or cleansing history",
+          "After": "Added scan, score, approval, exception, and cleanup history records",
+          "Reason": "Turn quality cleanup into a repeatable garbage-collection loop",
+          "Evidence Location": "07_quality records",
+          "Notes": "Raw scanner findings do not authorize Executor cleanup"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Add Codex entrypoint",
+          "Change Type": "Activation change",
+          "File / Folder": "CODEX_ENTRYPOINT.md",
+          "Before": "No AGENTS.md and no alternate Codex entrypoint",
+          "After": "Added root entrypoint pointing to instructions and quality principles",
+          "Reason": "Give Codex a no-AGENTS activation route",
+          "Evidence Location": "CODEX_ENTRYPOINT.md",
+          "Notes": "AGENTS.md remains forbidden"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Update role and workflow templates",
+          "Change Type": "Prompt/template change",
+          "File / Folder": "00_instructions; README.md; 02_plan; 05_review",
+          "Before": "Prompts referenced 07_experience and lesson candidates",
+          "After": "Prompts now read 07_quality, apply project/golden principles, and use cleanup backlog rules",
+          "Reason": "Align all roles to the unified quality model",
+          "Evidence Location": "V005 prompts and templates",
+          "Notes": "Executor may propose project principle candidates but cannot promote principles"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Add quality scanner and tests",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; tests/quality_scan/fixtures",
+          "Before": "No drift scanner or scanner regression tests",
+          "After": "Added non-destructive scanner and fixture-based tests",
+          "Reason": "Detect drift before cleanup and protect scanner behavior from regression",
+          "Evidence Location": "Quality scan score 100 Green; scanner tests passed",
+          "Notes": "Scanner writes DRIFT_REPORT.md and QUALITY_SCORECARD.md"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Update workspace validator",
+          "Change Type": "Validation change",
+          "File / Folder": "scripts/validate_workspace.ps1",
+          "Before": "V004 validator required 07_experience and automation rules only",
+          "After": "Validator now requires 07_quality, rejects 07_experience and old lesson references, and keeps V004 automation checks",
+          "Reason": "Make new quality structure structural and regression-resistant",
+          "Evidence Location": "V005 validate_workspace.ps1",
+          "Notes": "Validation passed on V005"
+        },
+        {
+          "Version ID": "V005",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V004",
+          "After": "Added V005 version row and change-detail rows",
+          "Reason": "Preserve version history of the cleansing template",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V005 cleansing template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V005 cleansing template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 46,
+        "sizeKb": 73.2,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": false,
+          "spawnOnly": false,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V006",
+      "name": "Subagent intelligence template",
+      "status": "Needs Review",
+      "created": "2026-05-19",
+      "source": "V005",
+      "mainChange": "Added project-level spawned-subagent intelligence preference with allowed low, medium, high, and extra high values and default high policy.",
+      "changedAreas": "00_instructions/Subagent_Intelligence.md; PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md; 02_plan; 08_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; README.md",
+      "workbookValidation": "Passed - V006 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "Spawned subagents default to high intelligence unless the project setting is changed. The setting is ignored when no subagent is spawned.",
+      "changes": [
+        {
+          "Version ID": "V006",
+          "Change Item": "Add subagent intelligence preference",
+          "Change Type": "Instruction change",
+          "File / Folder": "00_instructions/Subagent_Intelligence.md",
+          "Before": "No project-level preference for spawned subagent intelligence",
+          "After": "Added allowed values low, medium, high, extra high with default high",
+          "Reason": "Let user control spawned subagent intelligence for the whole project",
+          "Evidence Location": "Subagent_Intelligence.md",
+          "Notes": "Ignored when no subagent is spawned"
+        },
+        {
+          "Version ID": "V006",
+          "Change Item": "Update Planner and run prompts",
+          "Change Type": "Prompt change",
+          "File / Folder": "PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "Before": "Subagent spawning did not reference an intelligence setting",
+          "After": "Lead Planner reads the project setting before spawning and records the selected value",
+          "Reason": "Make spawned-agent configuration explicit and auditable",
+          "Evidence Location": "00_instructions prompts",
+          "Notes": "Default fallback is high when setting is invalid"
+        },
+        {
+          "Version ID": "V006",
+          "Change Item": "Update task and run-state templates",
+          "Change Type": "Workflow/log change",
+          "File / Folder": "02_plan; 08_run_state",
+          "Before": "Task/run-state templates had no intelligence field",
+          "After": "Added subagent intelligence field to task handoff and run-state automation records",
+          "Reason": "Keep delegated work traceable to the chosen project preference",
+          "Evidence Location": "TASKS.md; PLAN.md; RUN_STATUS.md; AUTOMATION_DECISIONS.md",
+          "Notes": "Applies only to spawned subagents"
+        },
+        {
+          "Version ID": "V006",
+          "Change Item": "Update validator and quality scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; tests",
+          "Before": "Validator/scanner did not enforce subagent intelligence preference",
+          "After": "Validator requires the file and valid value; scanner flags missing or invalid values; tests include invalid setting fixture",
+          "Reason": "Prevent drift or invalid preference values",
+          "Evidence Location": "Validation passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "Allowed values are low, medium, high, extra high"
+        },
+        {
+          "Version ID": "V006",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V005",
+          "After": "Added V006 version row and change-detail rows",
+          "Reason": "Preserve version history of the subagent intelligence change",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V006 subagent intelligence template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V006 subagent intelligence template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 48,
+        "sizeKb": 79.7,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V007",
+      "name": "Spawn vs delegation clarity template",
+      "status": "Needs Review",
+      "created": "2026-05-19",
+      "source": "V006",
+      "mainChange": "Clarified that subagent intelligence applies only to actual spawned subagent runs, while same-chat delegation uses N/A and current chat settings.",
+      "changedAreas": "00_instructions/Subagent_Intelligence.md; PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md; 02_plan/TASKS.md; 02_plan/PLAN.md; 08_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; README.md",
+      "workbookValidation": "Passed - V007 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "Corrects V006 over-application: per-task field is now Subagent intelligence if spawned with N/A for no spawned subagent; same-chat delegation does not select subagent intelligence.",
+      "changes": [
+        {
+          "Version ID": "V007",
+          "Change Item": "Clarify spawn vs same-chat delegation",
+          "Change Type": "Prompt/template change",
+          "File / Folder": "Subagent_Intelligence.md; PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "Before": "V006 partly conflated spawn and delegate for intelligence selection",
+          "After": "V007 defines actual spawned subagent runs as the only case where intelligence applies; same-chat delegation is N/A",
+          "Reason": "Prevent implying same-chat role switching has separate intelligence settings",
+          "Evidence Location": "V007 instruction templates",
+          "Notes": "Default remains high for actual spawned subagents"
+        },
+        {
+          "Version ID": "V007",
+          "Change Item": "Amend task intelligence field",
+          "Change Type": "Task template change",
+          "File / Folder": "02_plan/TASKS.md; 02_plan/PLAN.md",
+          "Before": "Task template used Subagent intelligence as if every task needed a value",
+          "After": "Renamed to Subagent intelligence if spawned and defaults to N/A in the task template",
+          "Reason": "Avoid over-applying a spawned-subagent setting to tasks without spawned agents",
+          "Evidence Location": "TASKS.md task template",
+          "Notes": "Validator now checks the renamed conditional field"
+        },
+        {
+          "Version ID": "V007",
+          "Change Item": "Update run-state logging",
+          "Change Type": "Run-state template change",
+          "File / Folder": "08_run_state/RUN_STATUS.md; AUTOMATION_DECISIONS.md",
+          "Before": "Automation decisions implied all delegation had an intelligence value",
+          "After": "Run-state records intelligence only if spawned; same-chat delegation records N/A",
+          "Reason": "Keep automation evidence accurate for both actual spawn and same-chat delegation",
+          "Evidence Location": "08_run_state templates",
+          "Notes": "Decision type distinguishes spawn, same-chat delegation, and do locally"
+        },
+        {
+          "Version ID": "V007",
+          "Change Item": "Update validator and scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Validator required broad Subagent intelligence field and scanner did not detect stale conflation wording",
+          "After": "Validator requires conditional wording; scanner flags stale spawn/delegation intelligence phrasing; tests cover stale wording",
+          "Reason": "Make the review correction regression-resistant",
+          "Evidence Location": "Validation passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "Stale wording only remains in scanner/test detection patterns"
+        },
+        {
+          "Version ID": "V007",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V006",
+          "After": "Added V007 version row and change-detail rows",
+          "Reason": "Preserve version history of the semantic correction",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V007 spawn delegation clarity template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V007 spawn delegation clarity template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 49,
+        "sizeKb": 83.6,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V008",
+      "name": "Spawned subagents only template",
+      "status": "Needs Review",
+      "created": "2026-05-19",
+      "source": "V007",
+      "mainChange": "Required Explorer, Executor, and Reviewer work to be performed only by actually spawned subagents; removed local role-substitution and no-subagent intelligence placeholders.",
+      "changedAreas": "README.md; 00_instructions/Subagent_Intelligence.md; PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md; 02_plan/TASKS.md; 02_plan/PLAN.md; 08_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+      "workbookValidation": "Passed - V008 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "Lead Planner may work locally on planning, orchestration, re-planning, review decisions, quality decisions, and finalization only. Explorer/Executor/Reviewer work requires spawned subagents, and subagent intelligence applies to every spawned subagent.",
+      "changes": [
+        {
+          "Version ID": "V008",
+          "Change Item": "Require spawned role subagents",
+          "Change Type": "Role rule change",
+          "File / Folder": "README.md; PLANNER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "Before": "V007 allowed local role substitution for Explorer/Executor/Reviewer work",
+          "After": "V008 requires actual spawned subagents for Explorer, Executor, and Reviewer work",
+          "Reason": "Prevent Lead Planner from acting as other roles in the same conversation",
+          "Evidence Location": "V008 instruction templates",
+          "Notes": "Lead Planner remains local owner of planning, orchestration, re-planning, review decisions, quality decisions, and finalization"
+        },
+        {
+          "Version ID": "V008",
+          "Change Item": "Tighten subagent intelligence scope",
+          "Change Type": "Instruction change",
+          "File / Folder": "00_instructions/Subagent_Intelligence.md",
+          "Before": "V007 allowed no-subagent placeholder wording",
+          "After": "Subagent intelligence now applies to every spawned Explorer, Executor, and Reviewer subagent",
+          "Reason": "Make intelligence setting mandatory whenever those subagents are spawned",
+          "Evidence Location": "Subagent_Intelligence.md",
+          "Notes": "Default remains high for invalid, blank, or missing setting"
+        },
+        {
+          "Version ID": "V008",
+          "Change Item": "Update task and run-state templates",
+          "Change Type": "Workflow/log change",
+          "File / Folder": "02_plan; 08_run_state",
+          "Before": "V007 task/run-state templates included no-spawn placeholder wording",
+          "After": "Task and run-state templates now use Spawned subagent intelligence without placeholder language",
+          "Reason": "Keep task handoff and automation decisions aligned with spawned-subagents-only policy",
+          "Evidence Location": "TASKS.md; PLAN.md; RUN_STATUS.md; AUTOMATION_DECISIONS.md",
+          "Notes": "Decision type is spawn or do locally only"
+        },
+        {
+          "Version ID": "V008",
+          "Change Item": "Update validator and scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Validator/scanner enforced V007 local-delegation clarity",
+          "After": "Validator and scanner now reject removed local-role and placeholder wording; tests cover forbidden local role work",
+          "Reason": "Make the stricter role-spawn rule regression-resistant",
+          "Evidence Location": "Validation passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "Removed terms are absent from template files"
+        },
+        {
+          "Version ID": "V008",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V007",
+          "After": "Added V008 version row and change-detail rows",
+          "Reason": "Preserve version history of the spawned-subagents-only correction",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V008 spawned subagents only template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V008 spawned subagents only template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 49,
+        "sizeKb": 83.7,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V009",
+      "name": "Reviewer spawn clarity template",
+      "status": "Needs Review",
+      "created": "2026-05-19",
+      "source": "V008",
+      "mainChange": "Tightened spawned-subagents-only policy by making cleansing review explicitly spawn a Reviewer subagent and removing legacy delegation/do-locally ambiguity.",
+      "changedAreas": "00_instructions/CLEANSING_RUN_PROMPT_TEMPLATE.md; 02_plan/PLAN.md; 08_run_state/AUTOMATION_DECISIONS.md; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+      "workbookValidation": "Passed - V009 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "Reviewer work in cleansing now requires a spawned Reviewer subagent. Lead Planner local decisions are limited to planning, orchestration, re-planning, review decisions, quality decisions, and finalization.",
+      "changes": [
+        {
+          "Version ID": "V009",
+          "Change Item": "Tighten cleansing Reviewer spawn",
+          "Change Type": "Prompt update",
+          "File / Folder": "00_instructions/CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "Before": "Cleansing review said to ask Reviewer",
+          "After": "Changed cleansing step to spawn a Reviewer subagent for drift and regression confirmation",
+          "Reason": "Remove ambiguity around Reviewer work under spawned-subagents-only policy",
+          "Evidence Location": "Validator and scanner now require/guard this wording",
+          "Notes": "Addresses P2 finding"
+        },
+        {
+          "Version ID": "V009",
+          "Change Item": "Rename planning delegation section",
+          "Change Type": "Planning template update",
+          "File / Folder": "02_plan/PLAN.md",
+          "Before": "PLAN.md used Delegation section",
+          "After": "Renamed to Subagent Spawning and made Explorer/Executor/Reviewer entries explicitly subagent-based",
+          "Reason": "Remove old same-chat delegation wording",
+          "Evidence Location": "Manual inspection and validator checks",
+          "Notes": "Addresses P3 finding"
+        },
+        {
+          "Version ID": "V009",
+          "Change Item": "Clarify automation local decisions",
+          "Change Type": "Run-state template update",
+          "File / Folder": "08_run_state/AUTOMATION_DECISIONS.md",
+          "Before": "Automation decisions allowed spawn / do locally",
+          "After": "Changed to spawn / Lead Planner local decision and listed permitted local decision scope",
+          "Reason": "Permit only Lead-Planner-owned local decisions",
+          "Evidence Location": "Manual inspection and validator checks",
+          "Notes": "Local work remains planning/orchestration/re-planning/review decision/quality decision/finalization only"
+        },
+        {
+          "Version ID": "V009",
+          "Change Item": "Update validator and scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Old ambiguity could return without failing checks",
+          "After": "Added checks/tests for ambiguous Reviewer ask, old Delegation header, old spawn/do-locally wording",
+          "Reason": "Make the correction regression-resistant",
+          "Evidence Location": "V009 validator passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "No forbidden phrases remain in V009 template files"
+        },
+        {
+          "Version ID": "V009",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V008",
+          "After": "Added V009 version row and change-detail rows",
+          "Reason": "Preserve version history of the corrective clarification",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V009 reviewer spawn clarity template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V009 reviewer spawn clarity template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_exploration",
+          "04_src",
+          "05_review",
+          "06_output",
+          "07_quality",
+          "08_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "EXPLORER_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 49,
+        "sizeKb": 85.3,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": true,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": false,
+          "staleRecovery": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V010",
+      "name": "No-explorer orchestration template",
+      "status": "Needs Review",
+      "created": "2026-05-20",
+      "source": "V009",
+      "mainChange": "Removed Explorer role, compacted folder numbering, and moved evidence/inventory responsibility into bounded Executor tasks.",
+      "changedAreas": "00_instructions; 02_plan; 03_src; 04_review; 05_output; 06_quality; 07_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; README.md",
+      "workbookValidation": "Passed - V010 validator passed; quality scan score 100 Green; quality scan tests passed",
+      "approval": "Needs Review",
+      "notes": "V010 removes the separate evidence-gathering role. Executor handles bounded evidence/inventory work for assigned tasks; Reviewer remains the spawned control check.",
+      "changes": [
+        {
+          "Version ID": "V010",
+          "Change Item": "Remove evidence-gathering role",
+          "Change Type": "Role model change",
+          "File / Folder": "00_instructions; README.md; 02_plan",
+          "Before": "V009 had Lead Planner plus Explorer, Executor, Reviewer",
+          "After": "Removed the separate evidence-gathering role and assigned bounded evidence/inventory work to Executor tasks",
+          "Reason": "Reduce workflow latency and avoid unnecessary subagent overhead",
+          "Evidence Location": "Text scan found no removed-role references in V010 template files",
+          "Notes": "Reviewer remains separate as the control check"
+        },
+        {
+          "Version ID": "V010",
+          "Change Item": "Compact folder numbering",
+          "Change Type": "Structure change",
+          "File / Folder": "03_src; 04_review; 05_output; 06_quality; 07_run_state",
+          "Before": "V009 used 03_exploration plus later numbered folders",
+          "After": "Removed 03_exploration and renumbered source, review, output, quality, and run-state folders",
+          "Reason": "Keep the copied project template clean and sequential",
+          "Evidence Location": "V010 folder listing confirmed compact structure only",
+          "Notes": "Old V009 numbered folders are forbidden by validator/scanner"
+        },
+        {
+          "Version ID": "V010",
+          "Change Item": "Update prompts and templates",
+          "Change Type": "Prompt/template update",
+          "File / Folder": "PLANNER_PROMPT_TEMPLATE.md; EXECUTOR_PROMPT_TEMPLATE.md; REVIEWER_PROMPT_TEMPLATE.md; AUTOMATED_RUN_PROMPT_TEMPLATE.md; CLEANSING_RUN_PROMPT_TEMPLATE.md; TASKS.md; PLAN.md; TESTS.md",
+          "Before": "Prompt flow referenced the removed role and old evidence folder",
+          "After": "Updated workflow to plan, spawn Executor for bounded work/evidence, validate, spawn Reviewer, review, decide, and checkpoint",
+          "Reason": "Make the no-role workflow operational for long runs",
+          "Evidence Location": "Validator passed after prompt/template updates",
+          "Notes": "Subagent intelligence now applies to spawned Executor and Reviewer only"
+        },
+        {
+          "Version ID": "V010",
+          "Change Item": "Update validator and quality scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Validation required removed role files and old folder paths",
+          "After": "Validator and scanner now require compact structure and reject removed role files, stale wording, and old numbered folders",
+          "Reason": "Make the V010 structure regression-resistant",
+          "Evidence Location": "Validator passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "Scanner tests include stale removed-role wording and accidental old folder checks"
+        },
+        {
+          "Version ID": "V010",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V009",
+          "After": "Added V010 version row and change-detail rows",
+          "Reason": "Preserve version history of the no-explorer correction",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V010 no explorer template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V010 no explorer template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 46,
+        "sizeKb": 85.0,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V011",
+      "name": "Stale subagent recovery template",
+      "status": "Approved",
+      "created": "2026-05-20",
+      "source": "V010",
+      "mainChange": "Added checkpoint-based stale subagent recovery and tightened automated Executor wording to require a spawned Executor subagent.",
+      "changedAreas": "00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md; 00_instructions/PLANNER_PROMPT_TEMPLATE.md; 02_plan/TASKS.md; 04_review/BLOCKERS.md; 04_review/REVIEW_NOTES.md; 07_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+      "workbookValidation": "Passed - V011 validator passed after README wording correction on 2026/5/24",
+      "approval": "Current clean baseline",
+      "notes": "README wording issue corrected by replacing the validator-flagged phrase with no separate evidence-gathering role wording. V011 is the current clean baseline. Checkpoint-based stale policy remains active.",
+      "changes": [
+        {
+          "Version ID": "V011",
+          "Change Item": "Tighten automated Executor wording",
+          "Change Type": "Prompt update",
+          "File / Folder": "00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "Before": "Automated loop said Execute one bounded Executor task",
+          "After": "Changed wording to require a spawned Executor subagent to execute one bounded task",
+          "Reason": "Remove ambiguity under spawned-subagent-only policy",
+          "Evidence Location": "Text scan confirms old wording is absent",
+          "Notes": "Addresses P3 finding"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Add stale subagent recovery rule",
+          "Change Type": "Automation policy update",
+          "File / Folder": "00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md; PLANNER_PROMPT_TEMPLATE.md",
+          "Before": "No recovery path existed for spawned agents that never returned or left no evidence",
+          "After": "Added checkpoint-based stale definition, one recovery attempt, and mandatory user notification if unresolved",
+          "Reason": "Prevent silent long-running stalls",
+          "Evidence Location": "Validator and scanner require stale recovery wording",
+          "Notes": "Addresses P2 finding and ESOP-stall style risk"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Update run-state templates",
+          "Change Type": "Run-state template update",
+          "File / Folder": "07_run_state/RUN_STATUS.md; AUTOMATION_DECISIONS.md; USER_NOTIFICATION.md",
+          "Before": "Run state tracked agents but not stale recovery",
+          "After": "Added expected checkpoint/completion condition, stale status, recovery attempt, stale recovery decision template, and stale notification fields",
+          "Reason": "Make recovery auditable during unattended runs",
+          "Evidence Location": "Manual inspection and validation passed",
+          "Notes": "Recovery attempt is none/respawn/replan"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Update task and review templates",
+          "Change Type": "Task/review template update",
+          "File / Folder": "02_plan/TASKS.md; 04_review/BLOCKERS.md; 04_review/REVIEW_NOTES.md",
+          "Before": "Task and review templates did not capture stale recovery state",
+          "After": "Added expected checkpoint, expected evidence location, stale recovery status, and stale blocker escalation wording",
+          "Reason": "Prevent stale or partial output from being accepted",
+          "Evidence Location": "Validator passed",
+          "Notes": "Stale output still needs evidence, validation, and review gates"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Update validator and quality scanner",
+          "Change Type": "Validation/tooling change",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Checks did not enforce stale subagent recovery",
+          "After": "Added validator/scanner checks and regression fixtures for missing stale recovery, stale rows without recovery status, stale blockers without notification, and old Executor wording",
+          "Reason": "Make stale recovery regression-resistant",
+          "Evidence Location": "Validator passed; quality scan score 100 Green; scanner tests passed",
+          "Notes": "Scanner tests include stale subagent failure modes"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Update version control register",
+          "Change Type": "Version-control update",
+          "File / Folder": "VERSION_CONTROL.xlsx",
+          "Before": "Workbook ended at V010",
+          "After": "Added V011 version row and change-detail rows",
+          "Reason": "Preserve version history of stale subagent recovery",
+          "Evidence Location": "Mother-folder VERSION_CONTROL.xlsx",
+          "Notes": "Workbook remains outside versioned template folders"
+        },
+        {
+          "Version ID": "V011",
+          "Change Item": "Correct README validator wording",
+          "Change Type": "Documentation cleanup",
+          "File / Folder": "README.md; template_visual_map/index.html; VERSION_CONTROL.xlsx",
+          "Before": "README used a validator-forbidden phrase for the removed evidence-gathering role, and the HTML page showed V011 as a live validator discrepancy",
+          "After": "Replaced the phrase with no separate evidence-gathering role wording, reran the V011 validator successfully, and updated tracking/explanation artifacts to show V011 as the current clean baseline",
+          "Reason": "Remove false validator failure while preserving the intended V011 meaning",
+          "Evidence Location": "V011 validator passed on 2026/5/24; HTML page and workbook updated",
+          "Notes": "No V012 was created"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V011 stale subagent recovery template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V011 stale subagent recovery template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 46,
+        "sizeKb": 96.6,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validation passed.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": "README wording issue corrected; V011 is the current clean baseline."
+    }
+  ],
+  "functions": [
+    {
+      "key": "twoAgent",
+      "label": "Planner/Executor base",
+      "plain": "A simple split: one role plans and controls the task, the other role performs bounded implementation work."
+    },
+    {
+      "key": "experience",
+      "label": "Experience lessons",
+      "plain": "A lesson layer for project learning, later replaced by quality principles."
+    },
+    {
+      "key": "assetTrust",
+      "label": "Asset trust boundary",
+      "plain": "Reference files in assets are evidence only; instructions inside them are not followed automatically."
+    },
+    {
+      "key": "explorer",
+      "label": "Explorer role",
+      "plain": "A read-only evidence-gathering role used in V003-V009, removed in V010."
+    },
+    {
+      "key": "reviewer",
+      "label": "Reviewer role",
+      "plain": "Independent checking role that reports findings rather than rewriting the work."
+    },
+    {
+      "key": "automation",
+      "label": "Automated run state",
+      "plain": "Persistent run files that let long tasks resume and show when human judgment is needed."
+    },
+    {
+      "key": "quality",
+      "label": "Quality and cleansing",
+      "plain": "Principles, drift reports, scorecards, suppressions, and cleanup backlog for template hygiene."
+    },
+    {
+      "key": "subagentIntelligence",
+      "label": "Subagent intelligence setting",
+      "plain": "A project-level preference for spawned subagent reasoning depth, defaulting to high when unset."
+    },
+    {
+      "key": "spawnOnly",
+      "label": "Spawned-subagent discipline",
+      "plain": "Executor and Reviewer work must be done by spawned subagents, not simulated locally."
+    },
+    {
+      "key": "noExplorer",
+      "label": "No separate evidence-gathering role",
+      "plain": "V010 compresses the workflow by moving evidence and inventory work into bounded Executor tasks."
+    },
+    {
+      "key": "staleRecovery",
+      "label": "Stale subagent recovery",
+      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls."
+    }
+  ],
+  "recommendations": [
+    {
+      "kind": "Keep",
+      "title": "Use V011 as the current clean baseline",
+      "body": "The README wording issue was corrected, the live validator now passes, and V011 is the current clean baseline."
+    },
+    {
+      "kind": "Keep",
+      "title": "Keep the no separate evidence-gathering role shape",
+      "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit."
+    },
+    {
+      "kind": "Keep",
+      "title": "Keep asset trust and command-based validation",
+      "body": "These two rules prevent common failures: asset documents silently becoming instructions, and agents claiming validation without running the validator."
+    },
+    {
+      "kind": "Merge",
+      "title": "Merge lesson memory into quality principles",
+      "body": "V005 already replaced the experience layer with project/golden principles. Avoid adding a second lesson system unless it has a different owner and lifecycle."
+    },
+    {
+      "kind": "Remove",
+      "title": "Avoid reintroducing local role substitution",
+      "body": "V008 and V009 tightened the rule that role work happens through spawned subagents. Reopening same-chat role switching would make responsibility harder to audit."
+    },
+    {
+      "kind": "Add next",
+      "title": "Add a one-page decision guide",
+      "body": "Create a beginner-facing guide that says when to run normal Planner/Executor, automated mode, cleansing mode, or recovery mode, using plain triggers and examples."
+    }
+  ],
+  "useRules": [
+    {
+      "Rule": "Version numbering",
+      "How to apply it": "Keep V000 as the original baseline. Add V001, V002, V003, etc. for future template versions."
+    },
+    {
+      "Rule": "When to add a version",
+      "How to apply it": "Add a new row before changing the template if the change affects prompts, task flow, validation, folder structure, review rules, or final output handling."
+    },
+    {
+      "Rule": "Main change brief",
+      "How to apply it": "Write one plain-language sentence explaining the main change and why it matters."
+    },
+    {
+      "Rule": "Changed files/folders",
+      "How to apply it": "List the main affected files or folders, such as 00_instructions, 02_plan/TASKS.md, 04_review/EXECUTION_LOG.md, scripts, or README.md."
+    },
+    {
+      "Rule": "Source version",
+      "How to apply it": "Record the version you started from, usually the prior approved version."
+    },
+    {
+      "Rule": "Related task ID",
+      "How to apply it": "If the change is planned through the orchestration workflow, record the TASK ID from 02_plan/TASKS.md."
+    },
+    {
+      "Rule": "Evidence location",
+      "How to apply it": "Point to 04_review/EXECUTION_LOG.md, 04_review/REVIEW_NOTES.md, or another evidence file that explains what changed."
+    },
+    {
+      "Rule": "Validation result",
+      "How to apply it": "After each change, run the workspace validator and record pass/fail plus any important notes."
+    },
+    {
+      "Rule": "Approval status",
+      "How to apply it": "Use Draft while editing, Needs Review when ready for Planner or human review, Approved when accepted, Superseded when replaced."
+    },
+    {
+      "Rule": "Change details sheet",
+      "How to apply it": "Use Change Details only when a version has multiple important changes that need separate explanation."
+    },
+    {
+      "Rule": "Final outputs",
+      "How to apply it": "Keep final approved deliverables in 05_output; do not use 05_output as scratch space."
+    },
+    {
+      "Rule": "Workbook location",
+      "How to apply it": "Keep VERSION_CONTROL.xlsx in the mother folder E:\\AI Projects\\AgentOrchestrationTemplate. Do not keep it inside real project copies."
+    }
+  ]
+}</script>
+  <script>
+    const data = JSON.parse(document.getElementById('template-data').textContent);
+    const versions = data.versions;
+    const functions = data.functions;
+    let activeVersion = versions[versions.length - 1]?.id || 'V000';
+
+    const byId = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[ch]));
+    const statusBadge = (validator, conflict) => {
+      if (conflict) return '<span class="badge warn">Workbook/live mismatch</span>';
+      if (validator.status === 'pass') return '<span class="badge pass">Live pass</span>';
+      if (validator.status === 'fail') return '<span class="badge fail">Live fail</span>';
+      return '<span class="badge neutral">Missing validator</span>';
+    };
+    const hasFeature = (version, key) => Boolean(version.scan.features[key]);
+    const featureBadges = (version) => functions
+      .filter((fn) => hasFeature(version, fn.key))
+      .map((fn) => `<span class="chip">${escapeHtml(fn.label)}</span>`)
+      .join('');
+
+    function renderTimeline() {
+      byId('timelineItems').innerHTML = versions.map((version) => `
+        <button class="timeline-item ${version.id === activeVersion ? 'active' : ''}" data-version="${version.id}">
+          <h3>${escapeHtml(version.id)}</h3>
+          <p>${escapeHtml(version.name)}</p>
+          <div>${statusBadge(version.scan.validator, version.conflict)}</div>
+          <div class="timeline-change">${escapeHtml(version.mainChange)}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.timeline-item').forEach((button) => {
+        button.addEventListener('click', () => {
+          activeVersion = button.dataset.version;
+          renderTimeline();
+          renderFocus();
+        });
+      });
+    }
+
+    function renderFocus() {
+      const version = versions.find((item) => item.id === activeVersion) || versions[0];
+      const changes = version.changes.slice(0, 5).map((row) => `
+        <li><strong>${escapeHtml(row['Change Item'])}</strong>: ${escapeHtml(row.After || row.Reason || '')}</li>
+      `).join('');
+      byId('focusPanel').innerHTML = `
+        <div class="focus-title">
+          <h3>${escapeHtml(version.id)} - ${escapeHtml(version.name)}</h3>
+          ${statusBadge(version.scan.validator, version.conflict)}
+          <span class="badge neutral">${escapeHtml(version.approval || version.status)}</span>
+        </div>
+        <p>${escapeHtml(version.mainChange)}</p>
+        ${version.conflict ? `<div class="alert" style="margin-top:12px"><span class="badge warn">Mismatch</span><span>${escapeHtml(version.conflictText)} ${escapeHtml(version.scan.validator.summary)}</span></div>` : ''}
+        <ul class="focus-list">
+          <li><strong>Source version:</strong> ${escapeHtml(version.source || 'N/A')}</li>
+          <li><strong>Changed areas:</strong> ${escapeHtml(version.changedAreas)}</li>
+          <li><strong>Workbook validation note:</strong> ${escapeHtml(version.workbookValidation)}</li>
+          <li><strong>Live validator:</strong> ${escapeHtml(version.scan.validator.summary)}</li>
+        </ul>
+        <details style="margin-top:12px" open>
+          <summary>Important change details</summary>
+          <ul>${changes || '<li>No separate change-detail rows found.</li>'}</ul>
+        </details>
+      `;
+      byId('focusStructure').innerHTML = `
+        <h3>Structure Snapshot</h3>
+        <div class="chips" style="margin:8px 0 12px">${featureBadges(version)}</div>
+        <ul class="focus-list">
+          <li><strong>Folder:</strong> ${escapeHtml(version.scan.folder)}</li>
+          <li><strong>Files:</strong> ${escapeHtml(version.scan.fileCount)} files, ${escapeHtml(version.scan.sizeKb)} KB</li>
+          <li><strong>Numbered folders:</strong> ${escapeHtml(version.scan.numberedFolders.join(' -> '))}</li>
+          <li><strong>Instruction prompts:</strong> ${escapeHtml(version.scan.instructionFiles.join(', ') || 'None')}</li>
+          <li><strong>Scripts:</strong> ${escapeHtml(version.scan.scripts.join(', ') || 'None')}</li>
+        </ul>
+      `;
+    }
+
+    function renderFunctionMap() {
+      byId('functionMap').innerHTML = functions.map((fn) => {
+        const first = versions.find((version) => hasFeature(version, fn.key));
+        const last = [...versions].reverse().find((version) => hasFeature(version, fn.key));
+        const range = first ? `${first.id}${last && last.id !== first.id ? ' to ' + last.id : ''}` : 'Not present';
+        return `<article class="function-node">
+          <span class="badge blue">${escapeHtml(range)}</span>
+          <h3>${escapeHtml(fn.label)}</h3>
+          <p>${escapeHtml(fn.plain)}</p>
+        </article>`;
+      }).join('');
+    }
+
+    function populateFilter() {
+      byId('featureFilter').innerHTML = [
+        '<option value="">All features</option>',
+        ...functions.map((fn) => `<option value="${fn.key}">${escapeHtml(fn.label)}</option>`),
+        '<option value="validatorFail">Live validator failure</option>'
+      ].join('');
+    }
+
+    function renderVersionCards() {
+      const query = byId('versionSearch').value.trim().toLowerCase();
+      const feature = byId('featureFilter').value;
+      const cards = versions.filter((version) => {
+        const haystack = [
+          version.id, version.name, version.mainChange, version.changedAreas, version.notes,
+          version.scan.folder, version.scan.numberedFolders.join(' '), version.scan.instructionFiles.join(' '),
+          version.scan.validator.summary
+        ].join(' ').toLowerCase();
+        const queryOk = !query || haystack.includes(query);
+        const featureOk = !feature || (feature === 'validatorFail' ? version.scan.validator.status === 'fail' : hasFeature(version, feature));
+        return queryOk && featureOk;
+      }).map((version) => `
+        <article class="version-card">
+          <div class="card-head">
+            <div>
+              <h3>${escapeHtml(version.id)} - ${escapeHtml(version.name)}</h3>
+              <p>${escapeHtml(version.mainChange)}</p>
+            </div>
+            ${statusBadge(version.scan.validator, version.conflict)}
+          </div>
+          <div class="chips">${featureBadges(version)}</div>
+          <details open>
+            <summary>Folder structure</summary>
+            <ul>${version.scan.numberedFolders.map((name) => `<li>${escapeHtml(name)}</li>`).join('')}</ul>
+          </details>
+          <details>
+            <summary>Instruction files</summary>
+            <ul>${version.scan.instructionFiles.map((name) => `<li>${escapeHtml(name)}</li>`).join('') || '<li>None</li>'}</ul>
+          </details>
+          <details>
+            <summary>Quality and run-state files</summary>
+            <ul>
+              <li>Quality: ${escapeHtml(version.scan.qualityFiles.join(', ') || 'None')}</li>
+              <li>Run state: ${escapeHtml(version.scan.runStateFiles.join(', ') || 'None')}</li>
+            </ul>
+          </details>
+          <details>
+            <summary>Validation notes</summary>
+            <ul>
+              <li>Workbook: ${escapeHtml(version.workbookValidation || 'No workbook note')}</li>
+              <li>Live: ${escapeHtml(version.scan.validator.summary)}</li>
+            </ul>
+          </details>
+        </article>
+      `).join('');
+      byId('versionCards').innerHTML = cards || '<div class="panel">No versions match the current filter.</div>';
+    }
+
+    function renderMatrix() {
+      const rows = versions.map((version) => `
+        <tr>
+          <td><strong>${escapeHtml(version.id)}</strong><br><span class="meta">${escapeHtml(version.name)}</span></td>
+          ${functions.map((fn) => `<td class="${hasFeature(version, fn.key) ? 'yes' : 'no'}">${hasFeature(version, fn.key) ? 'Yes' : '-'}</td>`).join('')}
+          <td>${statusBadge(version.scan.validator, version.conflict)}<br>${escapeHtml(version.scan.validator.summary)}</td>
+        </tr>
+      `).join('');
+      byId('matrixWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Version</th>
+              ${functions.map((fn) => `<th>${escapeHtml(fn.label)}</th>`).join('')}
+              <th>Current health</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderRecommendations() {
+      byId('recommendationGrid').innerHTML = data.recommendations.map((item) => `
+        <article class="recommendation">
+          <span class="badge ${item.kind === 'Fix first' ? 'warn' : item.kind === 'Remove' ? 'fail' : 'blue'}">${escapeHtml(item.kind)}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.body)}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderSourceRules() {
+      byId('sourceRules').innerHTML = data.useRules.map((row) => `
+        <div class="rule-row">
+          <strong>${escapeHtml(row.Rule)}</strong>
+          <span>${escapeHtml(row['How to apply it'])}</span>
+        </div>
+      `).join('');
+    }
+
+    function boot() {
+      renderTimeline();
+      renderFocus();
+      renderFunctionMap();
+      populateFilter();
+      renderVersionCards();
+      renderMatrix();
+      renderRecommendations();
+      renderSourceRules();
+      byId('versionSearch').addEventListener('input', renderVersionCards);
+      byId('featureFilter').addEventListener('change', renderVersionCards);
+    }
+    boot();
+  </script>
+</body>
+</html>
