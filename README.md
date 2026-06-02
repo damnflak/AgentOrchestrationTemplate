@@ -7,15 +7,15 @@ The templates are designed for project folders where AI agents work with clear r
 ## What Is Included
 
 - `Planner-executor temp oringal ver`: original V000 baseline.
-- `Planner-executor temp V001 ...` through `Planner-executor temp V011 ...`: versioned template copies.
+- `Planner-executor temp V001 ...` through `Planner-executor temp V013 ...`: versioned template copies.
 - `VERSION_CONTROL.xlsx`: workbook tracking version history, validation notes, change details, and use rules.
 - `template_visual_map/index.html`: interactive visual map explaining the version evolution, structure, function parts, and current recommendations.
 
 ## Current Version Direction
 
-The newest template direction is V011, the stale subagent recovery template. It keeps the no-Explorer structure introduced in V010, keeps quality and run-state layers, and adds checkpoint-based stale spawned-subagent recovery.
+The newest template direction is V013, the AGENTS entrypoint template. It keeps the V012 workflow, restores the standard local `AGENTS.md` Codex project entrypoint, keeps role-specific spawned-subagent intelligence settings, and preserves quality, run-state, cleansing, asset-trust, and stale-subagent recovery rules.
 
-The visual map currently reports one important live-state warning: V011's workbook entry says validation passed, but the current live validator flags stale `Explorer` wording in its README. Treat that warning as the next cleanup item before marking V011 as fully approved.
+V013 is the current clean baseline. Its validator passes, its quality scan reports `NO_FINDINGS / 100 Green`, and its scanner tests pass.
 
 ## How To Use This Repository
 
