@@ -132,7 +132,7 @@
     .badge.neutral { color: #334155; background: #e2e8f0; border-color: #cbd5e1; }
     .badge.blue { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
     .timeline-wrap { overflow-x: auto; padding: 4px 2px 12px; }
-    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(12, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
+    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(13, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
     .timeline-item {
       position: relative;
       border: 1px solid var(--line);
@@ -280,9 +280,9 @@
       <div class="topbar">
         <div>
           <strong>Agent Orchestration Template Family</strong>
-          <div class="meta">Generated 2026-05-24 22:13 from E:\AI Projects\AgentOrchestrationTemplate</div>
+          <div class="meta">Generated 2026-06-02 11:13 from E:\AI Projects\AgentOrchestrationTemplate</div>
         </div>
-        <span class="badge pass">V011 clean baseline</span>
+        <span class="badge pass">0 live discrepancyies</span>
       </div>
 
       <div class="content">
@@ -294,19 +294,19 @@
             </div>
           </div>
           <div class="grid-4">
-            <div class="stat"><span>Versions</span><strong>12</strong><p>Expected: V000 through V011.</p></div>
-            <div class="stat"><span>Live validators</span><strong>12/12</strong><p>All current validators pass.</p></div>
-            <div class="stat"><span>Latest version</span><strong>V011</strong><p>Stale subagent recovery template</p></div>
-            <div class="stat"><span>Current direction</span><strong>No separate evidence role</strong><p>Executor owns bounded evidence and inventory tasks.</p></div>
+            <div class="stat"><span>Versions</span><strong>13</strong><p>Expected: V000 through V011.</p></div>
+            <div class="stat"><span>Live validators</span><strong>13/13</strong><p>Current validator pass count.</p></div>
+            <div class="stat"><span>Latest version</span><strong>V012</strong><p>Role-specific subagent intelligence template</p></div>
+            <div class="stat"><span>Current direction</span><strong>No Explorer</strong><p>Executor owns bounded evidence and inventory tasks.</p></div>
           </div>
         </section>
 
         <section id="health">
-          <div class="panel">
-            <span class="badge pass">Clean baseline</span>
+          <div class="alert">
+            <span class="badge warn">Check</span>
             <div>
-              <strong>V011 is the current clean baseline</strong>
-              <span>The README wording issue was corrected by replacing the validator-flagged phrase with no separate evidence-gathering role wording. The live V011 validator now passes.</span>
+              <strong>Current discrepancy to fix before approving V011</strong>
+              <span>The workbook records V011 as passed, but the live validator now fails because `README.md` still contains validator-flagged `Explorer` wording. The page keeps that warning visible so the newest template is not mistaken for a clean approved baseline.</span>
             </div>
           </div>
         </section>
@@ -383,9 +383,9 @@
               <ul class="compare-list">
                 <li>Lead Planner orchestrates work and decisions.</li>
                 <li>Executor and Reviewer work should be handled by spawned subagents.</li>
-                <li>The separate evidence-gathering role has been removed; evidence work belongs in Executor tasks.</li>
+                <li>Explorer role has been removed; evidence work belongs in Executor tasks.</li>
                 <li>Quality and run-state folders support cleansing, automated runs, and recovery.</li>
-                <li>Current status: README wording issue corrected; live validator passes.</li>
+                <li>Current caveat: live validator reports stale Explorer wording in README.</li>
               </ul>
             </div>
           </div>
@@ -419,9 +419,9 @@
   </div>
 
   <script id="template-data" type="application/json">{
-  "generatedAt": "2026-05-24 22:13",
+  "generatedAt": "2026-06-02 11:13",
   "root": "E:\\AI Projects\\AgentOrchestrationTemplate",
-  "versionCount": 12,
+  "versionCount": 13,
   "versions": [
     {
       "id": "V000",
@@ -512,7 +512,7 @@
     {
       "id": "V001",
       "name": "Experience template",
-      "status": "Approved",
+      "status": "Needs Review",
       "created": "2026-05-18",
       "source": "V000",
       "mainChange": "Added 06_experience lesson layer and updated Planner/Executor workflow to check lessons before planning/execution.",
@@ -2068,14 +2068,14 @@
     {
       "id": "V011",
       "name": "Stale subagent recovery template",
-      "status": "Approved",
+      "status": "Superseded",
       "created": "2026-05-20",
       "source": "V010",
       "mainChange": "Added checkpoint-based stale subagent recovery and tightened automated Executor wording to require a spawned Executor subagent.",
       "changedAreas": "00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md; 00_instructions/PLANNER_PROMPT_TEMPLATE.md; 02_plan/TASKS.md; 04_review/BLOCKERS.md; 04_review/REVIEW_NOTES.md; 07_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
       "workbookValidation": "Passed - V011 validator passed after README wording correction on 2026/5/24",
-      "approval": "Current clean baseline",
-      "notes": "README wording issue corrected by replacing the validator-flagged phrase with no separate evidence-gathering role wording. V011 is the current clean baseline. Checkpoint-based stale policy remains active.",
+      "approval": "Superseded by V012",
+      "notes": "README wording issue corrected on 2026/5/24. Superseded by V012 role-specific subagent intelligence clean baseline on 2026/5/25.",
       "changes": [
         {
           "Version ID": "V011",
@@ -2152,7 +2152,7 @@
           "After": "Replaced the phrase with no separate evidence-gathering role wording, reran the V011 validator successfully, and updated tracking/explanation artifacts to show V011 as the current clean baseline",
           "Reason": "Remove false validator failure while preserving the intended V011 meaning",
           "Evidence Location": "V011 validator passed on 2026/5/24; HTML page and workbook updated",
-          "Notes": "No V012 was created"
+          "Notes": "No V012 was created during that V011 cleanup"
         }
       ],
       "scan": {
@@ -2238,13 +2238,183 @@
         "validator": {
           "status": "pass",
           "label": "Live pass",
-          "summary": "Workspace validation passed.",
+          "summary": "Workspace validator passed now.",
           "raw": "Workspace validation passed.",
           "exitCode": 0
         }
       },
       "conflict": false,
-      "conflictText": "README wording issue corrected; V011 is the current clean baseline."
+      "conflictText": ""
+    },
+    {
+      "id": "V012",
+      "name": "Role-specific subagent intelligence template",
+      "status": "Approved",
+      "created": "2026-05-25",
+      "source": "V011",
+      "mainChange": "Added role-specific subagent intelligence defaults for spawned Executor and Reviewer subagents. Each role defaults and falls back to high.",
+      "changedAreas": "00_instructions/Subagent_Intelligence.md; README.md; 00_instructions prompts; 02_plan; 07_run_state; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; 06_quality; template_visual_map/index.html",
+      "workbookValidation": "Passed - V012 validator passed; quality scan NO_FINDINGS / 100 Green; quality scan tests passed",
+      "approval": "Current clean baseline",
+      "notes": "Created from V011. Split the shared spawned-subagent intelligence setting into Executor and Reviewer role-specific settings. V011 folder was left unchanged after copy.",
+      "changes": [
+        {
+          "Version ID": "V012",
+          "Change Item": "Create V012 from V011",
+          "Change Type": "Template copy",
+          "File / Folder": "Planner-executor temp V012 role-specific subagent intelligence template",
+          "Before": "Newest clean baseline was V011",
+          "After": "New V012 sibling template created from V011",
+          "Reason": "Create a fix version without modifying V011 in place",
+          "Evidence Location": "V012 folder exists; no V012 existed before copy",
+          "Notes": "V011 folder left unchanged after copy"
+        },
+        {
+          "Version ID": "V012",
+          "Change Item": "Split subagent intelligence by role",
+          "Change Type": "Instruction update",
+          "File / Folder": "00_instructions/Subagent_Intelligence.md",
+          "Before": "One shared Subagent intelligence value",
+          "After": "Executor subagent intelligence and Reviewer subagent intelligence are separate; both default to high and fall back to high if missing, blank, or invalid",
+          "Reason": "Support role-specific spawned-subagent settings without changing role authority or file scope",
+          "Evidence Location": "V012 validator passed; quality scan NO_FINDINGS / 100 Green",
+          "Notes": "Applies only to spawned Executor and Reviewer subagents"
+        },
+        {
+          "Version ID": "V012",
+          "Change Item": "Update operating templates",
+          "Change Type": "Prompt/template update",
+          "File / Folder": "README.md; 00_instructions prompts; 02_plan; 07_run_state",
+          "Before": "Templates described one shared project-level subagent intelligence setting",
+          "After": "Templates consistently describe role-specific Executor and Reviewer settings",
+          "Reason": "Keep Planner, automation, cleansing, task, and run-state wording aligned",
+          "Evidence Location": "Text scan and validator passed",
+          "Notes": "No task gate enforcement added"
+        },
+        {
+          "Version ID": "V012",
+          "Change Item": "Update validator and scanner",
+          "Change Type": "Script update",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Checks required one shared Subagent intelligence field",
+          "After": "Checks now require Executor and Reviewer setting shape and reject stale shared-setting wording",
+          "Reason": "Validate the new preference shape only, without implementation/review gate enforcement",
+          "Evidence Location": "Validator passed; quality scan tests passed",
+          "Notes": "Scanner reports NO_FINDINGS / 100 Green"
+        },
+        {
+          "Version ID": "V012",
+          "Change Item": "Refresh quality scan records",
+          "Change Type": "Quality record update",
+          "File / Folder": "06_quality/DRIFT_REPORT.md; 06_quality/QUALITY_SCORECARD.md",
+          "Before": "Quality records pointed to the previous V011 scan",
+          "After": "Records show the V012 scan as 100 Green with zero findings",
+          "Reason": "Keep V012 internal quality files current after scanner run",
+          "Evidence Location": "quality_scan.ps1 updated latest scan records",
+          "Notes": "No cleanup backlog item required"
+        },
+        {
+          "Version ID": "V012",
+          "Change Item": "Update tracking and explanation",
+          "Change Type": "Version tracking update",
+          "File / Folder": "VERSION_CONTROL.xlsx; template_visual_map/index.html",
+          "Before": "V011 was the current clean baseline",
+          "After": "V012 is recorded as the current clean baseline and V011 is marked superseded in tracking",
+          "Reason": "Make root version tracking match the delivered newest template",
+          "Evidence Location": "Workbook and HTML updated after passing checks",
+          "Notes": "Mother-folder tracking only; no local VERSION_CONTROL.xlsx copied into V012"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V012 role-specific subagent intelligence template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V012 role-specific subagent intelligence template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts",
+          "tests"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "CODEX_ENTRYPOINT.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [
+          "quality_scan"
+        ],
+        "qualityFiles": [
+          "CLEANSING_LOG.md",
+          "CLEANUP_BACKLOG.md",
+          "CODEX_SETTINGS_RECOMMENDATIONS.md",
+          "DRIFT_REPORT.md",
+          "GOLDEN_PRINCIPLES.md",
+          "PRINCIPLE_CHANGE_LOG.md",
+          "PROJECT_PRINCIPLES.md",
+          "QUALITY_SCORECARD.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "CHECKPOINTS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 46,
+        "sizeKb": 99.1,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
     }
   ],
   "functions": [
@@ -2291,11 +2461,11 @@
     {
       "key": "spawnOnly",
       "label": "Spawned-subagent discipline",
-      "plain": "Executor and Reviewer work must be done by spawned subagents, not simulated locally."
+      "plain": "Explorer, Executor, and Reviewer work must be done by spawned subagents, not simulated locally."
     },
     {
       "key": "noExplorer",
-      "label": "No separate evidence-gathering role",
+      "label": "No dedicated Explorer",
       "plain": "V010 compresses the workflow by moving evidence and inventory work into bounded Executor tasks."
     },
     {
@@ -2306,13 +2476,13 @@
   ],
   "recommendations": [
     {
-      "kind": "Keep",
-      "title": "Use V011 as the current clean baseline",
-      "body": "The README wording issue was corrected, the live validator now passes, and V011 is the current clean baseline."
+      "kind": "Fix first",
+      "title": "Repair the V011 validator discrepancy",
+      "body": "The workbook says V011 passed, but the live validator currently fails because README wording still contains a validator-flagged Explorer phrase. Treat this as the first cleanup item before using V011 as the approved baseline."
     },
     {
       "kind": "Keep",
-      "title": "Keep the no separate evidence-gathering role shape",
+      "title": "Keep the no-Explorer V010/V011 shape",
       "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit."
     },
     {
