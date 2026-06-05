@@ -17,6 +17,9 @@ node_modules/
 __pycache__/
 *.pyc
 
+# Temporary project-specific scratch folders
+v13_lawyer_intro/
+
 # Local environment files
 .env
 .env.*

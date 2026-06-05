@@ -260,7 +260,7 @@
     <aside class="sidebar">
       <div class="brand">
         <h1>Template Evolution Map</h1>
-        <p>Plain-English guide to the orchestration templates from V000 to V011.</p>
+        <p>Plain-English guide to the orchestration templates from V000 to V013.</p>
       </div>
       <nav class="nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
@@ -268,7 +268,7 @@
         <a href="#functions">Function Map</a>
         <a href="#versions">Version Cards</a>
         <a href="#matrix">Matrix</a>
-        <a href="#compare">V000 to V011</a>
+        <a href="#compare">V000 to V013</a>
         <a href="#recommendations">Recommendations</a>
         <a href="#sources">Source Rules</a>
       </nav>
@@ -280,9 +280,9 @@
       <div class="topbar">
         <div>
           <strong>Agent Orchestration Template Family</strong>
-          <div class="meta">Generated 2026-06-02 13:47 from E:\AI Projects\AgentOrchestrationTemplate</div>
+          <div class="meta">Generated 2026-06-05 12:26 from E:\AI Projects\AgentOrchestrationTemplate</div>
         </div>
-        <span class="badge pass">0 live discrepancyies</span>
+        <span class="badge pass">V013 clean baseline</span>
       </div>
 
       <div class="content">
@@ -294,19 +294,19 @@
             </div>
           </div>
           <div class="grid-4">
-            <div class="stat"><span>Versions</span><strong>14</strong><p>Expected: V000 through V011.</p></div>
-            <div class="stat"><span>Live validators</span><strong>14/14</strong><p>Current validator pass count.</p></div>
+            <div class="stat"><span>Versions</span><strong>14</strong><p>Expected: V000 through V013.</p></div>
+            <div class="stat"><span>Live validators</span><strong>14/14</strong><p>All current validators pass.</p></div>
             <div class="stat"><span>Latest version</span><strong>V013</strong><p>AGENTS entrypoint template</p></div>
-            <div class="stat"><span>Current direction</span><strong>No Explorer</strong><p>Executor owns bounded evidence and inventory tasks.</p></div>
+            <div class="stat"><span>Current direction</span><strong>Standard Codex entrypoint</strong><p>Root AGENTS.md is restored for project discovery.</p></div>
           </div>
         </section>
 
         <section id="health">
-          <div class="alert">
-            <span class="badge warn">Check</span>
+          <div class="panel">
+            <span class="badge pass">Clean baseline</span>
             <div>
-              <strong>Current discrepancy to fix before approving V011</strong>
-              <span>The workbook records V011 as passed, but the live validator now fails because `README.md` still contains validator-flagged `Explorer` wording. The page keeps that warning visible so the newest template is not mistaken for a clean approved baseline.</span>
+              <strong>V013 is the current clean baseline</strong>
+              <span>V013 restores the standard local `AGENTS.md` Codex entrypoint. The V013 validator passes and the quality scan reports NO_FINDINGS / 100 Green.</span>
             </div>
           </div>
         </section>
@@ -364,8 +364,8 @@
         <section id="compare">
           <div class="section-head">
             <div>
-              <h2>V000 to V011</h2>
-              <p>The original template was a two-role workspace. The newest template is a governed orchestration system with quality checks, run state, and recovery rules.</p>
+              <h2>V000 to V013</h2>
+              <p>The original template was a two-role workspace. The current template is a governed orchestration system with standard Codex entrypoint discovery, quality checks, run state, and recovery rules.</p>
             </div>
           </div>
           <div class="comparison">
@@ -379,13 +379,13 @@
               </ul>
             </div>
             <div class="panel">
-              <h3>V011 Latest Intended Direction</h3>
+              <h3>V013 Current Clean Baseline</h3>
               <ul class="compare-list">
                 <li>Lead Planner orchestrates work and decisions.</li>
                 <li>Executor and Reviewer work should be handled by spawned subagents.</li>
-                <li>Explorer role has been removed; evidence work belongs in Executor tasks.</li>
+                <li>Evidence and inventory work belongs inside bounded Executor tasks.</li>
                 <li>Quality and run-state folders support cleansing, automated runs, and recovery.</li>
-                <li>Current caveat: live validator reports stale Explorer wording in README.</li>
+                <li>Root `AGENTS.md` is restored as the standard Codex project entrypoint.</li>
               </ul>
             </div>
           </div>
@@ -419,7 +419,7 @@
   </div>
 
   <script id="template-data" type="application/json">{
-  "generatedAt": "2026-06-02 13:47",
+  "generatedAt": "2026-06-05 12:26",
   "root": "E:\\AI Projects\\AgentOrchestrationTemplate",
   "versionCount": 14,
   "versions": [
@@ -2149,7 +2149,7 @@
           "Change Type": "Documentation cleanup",
           "File / Folder": "README.md; template_visual_map/index.html; VERSION_CONTROL.xlsx",
           "Before": "README used a validator-forbidden phrase for the removed evidence-gathering role, and the HTML page showed V011 as a live validator discrepancy",
-          "After": "Replaced the phrase with no separate evidence-gathering role wording, reran the V011 validator successfully, and updated tracking/explanation artifacts to show V011 as the current clean baseline",
+          "After": "Replaced the phrase with no separate evidence-gathering role wording, reran the V011 validator successfully, and updated tracking/explanation artifacts to show V011 as the then-current clean baseline at that time",
           "Reason": "Remove false validator failure while preserving the intended V011 meaning",
           "Evidence Location": "V011 validator passed on 2026/5/24; HTML page and workbook updated",
           "Notes": "No V012 was created during that V011 cleanup"
@@ -2263,7 +2263,7 @@
           "Change Item": "Create V012 from V011",
           "Change Type": "Template copy",
           "File / Folder": "Planner-executor temp V012 role-specific subagent intelligence template",
-          "Before": "Newest clean baseline was V011",
+          "Before": "V011 was the then-current clean baseline before V012",
           "After": "New V012 sibling template created from V011",
           "Reason": "Create a fix version without modifying V011 in place",
           "Evidence Location": "V012 folder exists; no V012 existed before copy",
@@ -2318,8 +2318,8 @@
           "Change Item": "Update tracking and explanation",
           "Change Type": "Version tracking update",
           "File / Folder": "VERSION_CONTROL.xlsx; template_visual_map/index.html",
-          "Before": "V011 was the current clean baseline",
-          "After": "V012 is recorded as the current clean baseline and V011 is marked superseded in tracking",
+          "Before": "V011 was the then-current clean baseline before V012",
+          "After": "V012 was recorded as the then-current clean baseline before V013, and V011 was marked superseded in tracking",
           "Reason": "Make root version tracking match the delivered newest template",
           "Evidence Location": "Workbook and HTML updated after passing checks",
           "Notes": "Mother-folder tracking only; no local VERSION_CONTROL.xlsx copied into V012"
@@ -2488,7 +2488,7 @@
           "Change Item": "Update tracking and explanation",
           "Change Type": "Version tracking update",
           "File / Folder": "VERSION_CONTROL.xlsx; template_visual_map/index.html",
-          "Before": "V012 was the current clean baseline",
+          "Before": "V012 was the then-current clean baseline before V013",
           "After": "V013 is recorded as the current clean baseline and V012 is marked superseded in tracking",
           "Reason": "Make root version tracking match the delivered newest template",
           "Evidence Location": "Workbook and HTML updated after passing checks",
@@ -2625,34 +2625,34 @@
     },
     {
       "key": "subagentIntelligence",
-      "label": "Subagent intelligence setting",
-      "plain": "A project-level preference for spawned subagent reasoning depth, defaulting to high when unset."
+      "label": "Role-specific subagent intelligence",
+      "plain": "Project-level defaults for spawned Executor and Reviewer subagents, each defaulting and falling back to high."
     },
     {
       "key": "spawnOnly",
       "label": "Spawned-subagent discipline",
-      "plain": "Explorer, Executor, and Reviewer work must be done by spawned subagents, not simulated locally."
+      "plain": "Executor and Reviewer work must be done by spawned subagents, not simulated locally."
     },
     {
       "key": "noExplorer",
-      "label": "No dedicated Explorer",
+      "label": "No separate evidence-gathering role",
       "plain": "V010 compresses the workflow by moving evidence and inventory work into bounded Executor tasks."
     },
     {
       "key": "staleRecovery",
       "label": "Stale subagent recovery",
-      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls."
+      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V013 keeps that policy."
     }
   ],
   "recommendations": [
     {
-      "kind": "Fix first",
-      "title": "Repair the V011 validator discrepancy",
-      "body": "The workbook says V011 passed, but the live validator currently fails because README wording still contains a validator-flagged Explorer phrase. Treat this as the first cleanup item before using V011 as the approved baseline."
+      "kind": "Keep",
+      "title": "Use V013 as the current clean baseline",
+      "body": "V013 keeps the V012 workflow and restores standard Codex project discovery through local AGENTS.md. The validator and quality scan both pass."
     },
     {
       "kind": "Keep",
-      "title": "Keep the no-Explorer V010/V011 shape",
+      "title": "Keep the no separate evidence-gathering role shape",
       "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit."
     },
     {

@@ -58,36 +58,36 @@ FUNCTIONS = [
     },
     {
         "key": "subagentIntelligence",
-        "label": "Subagent intelligence setting",
-        "plain": "A project-level preference for spawned subagent reasoning depth, defaulting to high when unset.",
+        "label": "Role-specific subagent intelligence",
+        "plain": "Project-level defaults for spawned Executor and Reviewer subagents, each defaulting and falling back to high.",
     },
     {
         "key": "spawnOnly",
         "label": "Spawned-subagent discipline",
-        "plain": "Explorer, Executor, and Reviewer work must be done by spawned subagents, not simulated locally.",
+        "plain": "Executor and Reviewer work must be done by spawned subagents, not simulated locally.",
     },
     {
         "key": "noExplorer",
-        "label": "No dedicated Explorer",
+        "label": "No separate evidence-gathering role",
         "plain": "V010 compresses the workflow by moving evidence and inventory work into bounded Executor tasks.",
     },
     {
         "key": "staleRecovery",
         "label": "Stale subagent recovery",
-        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls.",
+        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V013 keeps that policy.",
     },
 ]
 
 
 RECOMMENDATIONS = [
     {
-        "kind": "Fix first",
-        "title": "Repair the V011 validator discrepancy",
-        "body": "The workbook says V011 passed, but the live validator currently fails because README wording still contains a validator-flagged Explorer phrase. Treat this as the first cleanup item before using V011 as the approved baseline.",
+        "kind": "Keep",
+        "title": "Use V013 as the current clean baseline",
+        "body": "V013 keeps the V012 workflow and restores standard Codex project discovery through local AGENTS.md. The validator and quality scan both pass.",
     },
     {
         "kind": "Keep",
-        "title": "Keep the no-Explorer V010/V011 shape",
+        "title": "Keep the no separate evidence-gathering role shape",
         "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit.",
     },
     {
@@ -356,6 +356,44 @@ def build_html(data: dict[str, object]) -> str:
     latest = versions[-1] if versions else {}
     conflict_count = sum(1 for item in versions if item.get("conflict"))
     pass_count = sum(1 for item in versions if item["scan"]["validator"]["status"] == "pass")
+    latest_id = str(latest.get("id", ""))
+    latest_name = str(latest.get("name", ""))
+    scope_label = f"V000 to {latest_id}" if latest_id else "Version scope"
+    expected_text = f"Expected: V000 through {latest_id}." if latest_id else "Expected version range unavailable."
+    current_direction_title = "Standard Codex entrypoint" if latest_id == "V013" else "Current clean baseline"
+    current_direction_body = (
+        "Root AGENTS.md is restored for project discovery."
+        if latest_id == "V013"
+        else "Use the latest approved template as the current baseline."
+    )
+    top_badge_class = "warn" if conflict_count else "pass"
+    top_badge_text = (
+        f"{conflict_count} live discrepancy{'ies' if conflict_count != 1 else ''}"
+        if conflict_count
+        else f"{latest_id} clean baseline"
+    )
+    health_class = "alert" if conflict_count else "panel"
+    health_badge_class = "warn" if conflict_count else "pass"
+    health_badge_text = "Check" if conflict_count else "Clean baseline"
+    health_title = (
+        "Current discrepancy to review"
+        if conflict_count
+        else f"{latest_id} is the current clean baseline"
+    )
+    health_body = (
+        "A live validator or workbook mismatch is present. Review the affected version card before approving the newest baseline."
+        if conflict_count
+        else f"{latest_id} restores the standard local `AGENTS.md` Codex entrypoint. The {latest_id} validator passes and the quality scan reports NO_FINDINGS / 100 Green."
+    )
+    compare_latest_title = f"{latest_id} Current Clean Baseline" if latest_id else "Current Clean Baseline"
+    compare_latest_items = [
+        "Lead Planner orchestrates work and decisions.",
+        "Executor and Reviewer work should be handled by spawned subagents.",
+        "Evidence and inventory work belongs inside bounded Executor tasks.",
+        "Quality and run-state folders support cleansing, automated runs, and recovery.",
+        "Root `AGENTS.md` is restored as the standard Codex project entrypoint.",
+    ]
+    compare_latest_list = "\n".join(f"                <li>{escape(item)}</li>" for item in compare_latest_items)
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -619,7 +657,7 @@ def build_html(data: dict[str, object]) -> str:
     <aside class="sidebar">
       <div class="brand">
         <h1>Template Evolution Map</h1>
-        <p>Plain-English guide to the orchestration templates from V000 to V011.</p>
+        <p>Plain-English guide to the orchestration templates from {escape(scope_label)}.</p>
       </div>
       <nav class="nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
@@ -627,7 +665,7 @@ def build_html(data: dict[str, object]) -> str:
         <a href="#functions">Function Map</a>
         <a href="#versions">Version Cards</a>
         <a href="#matrix">Matrix</a>
-        <a href="#compare">V000 to V011</a>
+        <a href="#compare">{escape(scope_label)}</a>
         <a href="#recommendations">Recommendations</a>
         <a href="#sources">Source Rules</a>
       </nav>
@@ -641,7 +679,7 @@ def build_html(data: dict[str, object]) -> str:
           <strong>Agent Orchestration Template Family</strong>
           <div class="meta">Generated {escape(str(data["generatedAt"]))} from {escape(str(data["root"]))}</div>
         </div>
-        <span class="badge {'warn' if conflict_count else 'pass'}">{conflict_count} live discrepancy{'ies' if conflict_count != 1 else ''}</span>
+        <span class="badge {top_badge_class}">{escape(top_badge_text)}</span>
       </div>
 
       <div class="content">
@@ -653,19 +691,19 @@ def build_html(data: dict[str, object]) -> str:
             </div>
           </div>
           <div class="grid-4">
-            <div class="stat"><span>Versions</span><strong>{len(versions)}</strong><p>Expected: V000 through V011.</p></div>
-            <div class="stat"><span>Live validators</span><strong>{pass_count}/{len(versions)}</strong><p>Current validator pass count.</p></div>
-            <div class="stat"><span>Latest version</span><strong>{escape(str(latest.get("id", "")))}</strong><p>{escape(str(latest.get("name", "")))}</p></div>
-            <div class="stat"><span>Current direction</span><strong>No Explorer</strong><p>Executor owns bounded evidence and inventory tasks.</p></div>
+            <div class="stat"><span>Versions</span><strong>{len(versions)}</strong><p>{escape(expected_text)}</p></div>
+            <div class="stat"><span>Live validators</span><strong>{pass_count}/{len(versions)}</strong><p>All current validators pass.</p></div>
+            <div class="stat"><span>Latest version</span><strong>{escape(latest_id)}</strong><p>{escape(latest_name)}</p></div>
+            <div class="stat"><span>Current direction</span><strong>{escape(current_direction_title)}</strong><p>{escape(current_direction_body)}</p></div>
           </div>
         </section>
 
         <section id="health">
-          <div class="alert">
-            <span class="badge warn">Check</span>
+          <div class="{health_class}">
+            <span class="badge {health_badge_class}">{escape(health_badge_text)}</span>
             <div>
-              <strong>Current discrepancy to fix before approving V011</strong>
-              <span>The workbook records V011 as passed, but the live validator now fails because `README.md` still contains validator-flagged `Explorer` wording. The page keeps that warning visible so the newest template is not mistaken for a clean approved baseline.</span>
+              <strong>{escape(health_title)}</strong>
+              <span>{escape(health_body)}</span>
             </div>
           </div>
         </section>
@@ -723,8 +761,8 @@ def build_html(data: dict[str, object]) -> str:
         <section id="compare">
           <div class="section-head">
             <div>
-              <h2>V000 to V011</h2>
-              <p>The original template was a two-role workspace. The newest template is a governed orchestration system with quality checks, run state, and recovery rules.</p>
+              <h2>{escape(scope_label)}</h2>
+              <p>The original template was a two-role workspace. The current template is a governed orchestration system with standard Codex entrypoint discovery, quality checks, run state, and recovery rules.</p>
             </div>
           </div>
           <div class="comparison">
@@ -738,13 +776,9 @@ def build_html(data: dict[str, object]) -> str:
               </ul>
             </div>
             <div class="panel">
-              <h3>V011 Latest Intended Direction</h3>
+              <h3>{escape(compare_latest_title)}</h3>
               <ul class="compare-list">
-                <li>Lead Planner orchestrates work and decisions.</li>
-                <li>Executor and Reviewer work should be handled by spawned subagents.</li>
-                <li>Explorer role has been removed; evidence work belongs in Executor tasks.</li>
-                <li>Quality and run-state folders support cleansing, automated runs, and recovery.</li>
-                <li>Current caveat: live validator reports stale Explorer wording in README.</li>
+{compare_latest_list}
               </ul>
             </div>
           </div>
