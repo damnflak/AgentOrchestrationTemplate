@@ -54,7 +54,7 @@ FUNCTIONS = [
     {
         "key": "quality",
         "label": "Quality and cleansing",
-        "plain": "Principles, drift reports, scorecards, suppressions, and cleanup backlog for template hygiene.",
+        "plain": "Project experience/principles, suppressions, cleanup backlog, and a structure-focused scanner for template hygiene.",
     },
     {
         "key": "subagentIntelligence",
@@ -74,7 +74,22 @@ FUNCTIONS = [
     {
         "key": "staleRecovery",
         "label": "Stale subagent recovery",
-        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V013 keeps that policy.",
+        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V014 and V015 keep that policy.",
+    },
+    {
+        "key": "flexibleTasking",
+        "label": "Flexible one-by-one tasking",
+        "plain": "V014 makes one-by-one task creation explicit for exploratory, uncertain, or low-token workflows.",
+    },
+    {
+        "key": "upfrontTaskPlanning",
+        "label": "Upfront task planning",
+        "plain": "V015 requires complete or near-complete task planning at the beginning for predictable legal-context work.",
+    },
+    {
+        "key": "originalRequestCoverage",
+        "label": "Original request coverage",
+        "plain": "V015 maps each material user-request item to tasks, acceptance criteria, evidence, deliverables, and status so finish conditions are not lost.",
     },
 ]
 
@@ -82,13 +97,13 @@ FUNCTIONS = [
 RECOMMENDATIONS = [
     {
         "kind": "Keep",
-        "title": "Use V013 as the current clean baseline",
-        "body": "V013 keeps the V012 workflow and restores standard Codex project discovery through local AGENTS.md. The validator and quality scan both pass.",
+        "title": "Use V015 for predictable legal work",
+        "body": "V015 keeps the simplified V014 structure but requires full or near-full upfront task planning and original-request coverage for legal projects with predictable workstreams.",
     },
     {
         "kind": "Keep",
-        "title": "Keep the no separate evidence-gathering role shape",
-        "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit.",
+        "title": "Keep V014 as the flexible alternate",
+        "body": "V014 remains useful for exploratory, uncertain, or low-token workflows because it allows a plan plus the next fully specified task.",
     },
     {
         "kind": "Keep",
@@ -97,8 +112,8 @@ RECOMMENDATIONS = [
     },
     {
         "kind": "Merge",
-        "title": "Merge lesson memory into quality principles",
-        "body": "V005 already replaced the experience layer with project/golden principles. Avoid adding a second lesson system unless it has a different owner and lifecycle.",
+        "title": "Keep tasking modes distinct",
+        "body": "Do not blur V014 and V015: flexible one-by-one tasking is an alternate mode, while V015 is the stricter legal-context default.",
     },
     {
         "kind": "Remove",
@@ -188,7 +203,11 @@ def run_validator(version_path: Path) -> dict[str, object]:
     )
     raw = (completed.stdout + "\n" + completed.stderr).strip()
     lines = [line.strip() for line in raw.splitlines() if line.strip()]
-    if completed.returncode == 0 and any("Workspace validation passed" in line for line in lines):
+    lower_lines = [line.lower() for line in lines]
+    if completed.returncode == 0 and any(
+        "validation_passed" in line or "validation passed" in line or "workspace validation passed" in line
+        for line in lower_lines
+    ):
         status = "pass"
         label = "Live pass"
         summary = "Workspace validator passed now."
@@ -224,6 +243,55 @@ def scan_version(version_path: Path) -> dict[str, object]:
     all_names = " ".join(folders + root_files + instruction_files + scripts).lower()
     folder_set = set(folders)
     instruction_set = set(instruction_files)
+    current_prompt_text = " ".join(
+        read_text(instructions / candidate).lower()
+        for candidate in [
+            "PLANNER_PROMPT_TEMPLATE.md",
+            "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+            "EXECUTOR_PROMPT_TEMPLATE.md",
+            "REVIEWER_PROMPT_TEMPLATE.md",
+        ]
+    )
+    legacy_cleansing_text = read_text(instructions / "CLEANSING_RUN_PROMPT_TEMPLATE.md").lower()
+    run_status_text = read_text(version_path / "07_run_state" / "RUN_STATUS.md").lower()
+    legacy_checkpoint_text = read_text(version_path / "07_run_state" / "CHECKPOINTS.md").lower()
+    task_policy_text = " ".join(
+        read_text(path).lower()
+        for path in [
+            version_path / "README.md",
+            version_path / "02_plan" / "PLAN.md",
+            version_path / "02_plan" / "TASKS.md",
+            instructions / "PLANNER_PROMPT_TEMPLATE.md",
+        ]
+    )
+    coverage_text = " ".join(
+        read_text(path).lower()
+        for path in [
+            version_path / "README.md",
+            version_path / "AGENTS.md",
+            version_path / "02_plan" / "PLAN.md",
+            version_path / "02_plan" / "TASKS.md",
+            instructions / "PLANNER_PROMPT_TEMPLATE.md",
+            instructions / "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+            instructions / "REVIEWER_PROMPT_TEMPLATE.md",
+            version_path / "04_review" / "REVIEWER_REPORT.md",
+            version_path / "04_review" / "REVIEW_NOTES.md",
+            version_path / "07_run_state" / "AUTOMATION_DECISIONS.md",
+        ]
+    )
+    flexible_tasking = bool(
+        re.search(
+            r"\b(allows?|uses|allowing)\s+(?:flexible\s+)?one-by-one task creation\b",
+            task_policy_text,
+        )
+        or "flexible one-by-one task creation" in task_policy_text
+        or "flexible tasking policy" in task_policy_text
+    )
+    upfront_task_planning = bool(
+        "upfront task planning" in task_policy_text
+        or "near-complete task list" in task_policy_text
+        or "predictable legal" in task_policy_text
+    )
 
     features = {
         "twoAgent": True,
@@ -235,19 +303,18 @@ def scan_version(version_path: Path) -> dict[str, object]:
         "automation": "AUTOMATED_RUN_PROMPT_TEMPLATE.md" in instruction_set or any(name.endswith("_run_state") for name in folder_set),
         "quality": any(name.endswith("_quality") for name in folder_set) or "quality_scan.ps1" in scripts,
         "subagentIntelligence": "Subagent_Intelligence.md" in instruction_set,
-        "spawnOnly": any(
-            phrase in read_text(instructions / candidate).lower()
-            for candidate in [
-                "PLANNER_PROMPT_TEMPLATE.md",
-                "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
-                "CLEANSING_RUN_PROMPT_TEMPLATE.md",
-            ]
-            for phrase in ["spawned subagent", "spawned executor", "spawned reviewer"]
-        ),
+        "spawnOnly": any(phrase in current_prompt_text for phrase in ["spawned subagent", "spawned executor", "spawned reviewer"])
+        or any(phrase in legacy_cleansing_text for phrase in ["spawned subagent", "spawned executor", "spawned reviewer"]),
         "noExplorer": "EXPLORER_PROMPT_TEMPLATE.md" not in instruction_set and not any("exploration" in name for name in folder_set),
         "staleRecovery": "stale" in all_names
-        or "stale" in read_text(instructions / "AUTOMATED_RUN_PROMPT_TEMPLATE.md").lower()
-        or "checkpoint" in read_text(version_path / "07_run_state" / "CHECKPOINTS.md").lower(),
+        or "stale" in current_prompt_text
+        or "stale" in run_status_text
+        or "checkpoint" in run_status_text
+        or "checkpoint" in legacy_checkpoint_text,
+        "flexibleTasking": flexible_tasking,
+        "upfrontTaskPlanning": upfront_task_planning,
+        "originalRequestCoverage": "original request coverage gate" in coverage_text
+        or "original-request coverage map" in coverage_text,
     }
 
     quality_files = []
@@ -360,17 +427,23 @@ def build_html(data: dict[str, object]) -> str:
     latest_name = str(latest.get("name", ""))
     scope_label = f"V000 to {latest_id}" if latest_id else "Version scope"
     expected_text = f"Expected: V000 through {latest_id}." if latest_id else "Expected version range unavailable."
-    current_direction_title = "Standard Codex entrypoint" if latest_id == "V013" else "Current clean baseline"
-    current_direction_body = (
-        "Root AGENTS.md is restored for project discovery."
-        if latest_id == "V013"
-        else "Use the latest approved template as the current baseline."
-    )
+    if latest_id == "V015":
+        current_direction_title = "Plan-ahead legal baseline"
+        current_direction_body = "Predictable legal projects use complete or near-complete task lists plus original-request coverage before spawned work begins."
+    elif latest_id == "V014":
+        current_direction_title = "Flexible tasking baseline"
+        current_direction_body = "Planning, checkpoints, cleansing, and quality files are consolidated, with one-by-one task creation allowed."
+    elif latest_id == "V013":
+        current_direction_title = "Standard Codex entrypoint"
+        current_direction_body = "Root AGENTS.md is restored for project discovery."
+    else:
+        current_direction_title = "Current clean baseline"
+        current_direction_body = "Use the latest approved template as the current baseline."
     top_badge_class = "warn" if conflict_count else "pass"
     top_badge_text = (
         f"{conflict_count} live discrepancy{'ies' if conflict_count != 1 else ''}"
         if conflict_count
-        else f"{latest_id} clean baseline"
+        else ("V015 legal baseline" if latest_id == "V015" else f"{latest_id} clean baseline")
     )
     health_class = "alert" if conflict_count else "panel"
     health_badge_class = "warn" if conflict_count else "pass"
@@ -378,19 +451,33 @@ def build_html(data: dict[str, object]) -> str:
     health_title = (
         "Current discrepancy to review"
         if conflict_count
-        else f"{latest_id} is the current clean baseline"
+        else (
+            "V015 is the current legal/predictable-project baseline"
+            if latest_id == "V015"
+            else f"{latest_id} is the current clean baseline"
+        )
     )
     health_body = (
         "A live validator or workbook mismatch is present. Review the affected version card before approving the newest baseline."
         if conflict_count
-        else f"{latest_id} restores the standard local `AGENTS.md` Codex entrypoint. The {latest_id} validator passes and the quality scan reports NO_FINDINGS / 100 Green."
+        else (
+            f"{latest_id} is the current legal/predictable-project baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass."
+            if latest_id == "V015"
+            else f"{latest_id} restores the standard local `AGENTS.md` Codex entrypoint. The {latest_id} validator passes and the quality scan reports NO_FINDINGS."
+        )
     )
-    compare_latest_title = f"{latest_id} Current Clean Baseline" if latest_id else "Current Clean Baseline"
+    if latest_id == "V015":
+        compare_latest_title = "V015 Legal Plan-Ahead Baseline"
+    else:
+        compare_latest_title = f"{latest_id} Current Clean Baseline" if latest_id else "Current Clean Baseline"
     compare_latest_items = [
         "Lead Planner orchestrates work and decisions.",
         "Executor and Reviewer work should be handled by spawned subagents.",
         "Evidence and inventory work belongs inside bounded Executor tasks.",
-        "Quality and run-state folders support cleansing, automated runs, and recovery.",
+        "PLAN.md now contains checks and risks; RUN_STATUS.md now contains checkpoints.",
+        "V015 requires all or most predictable legal tasks to be written in full at the beginning.",
+        "The Original Request Coverage Gate maps requested finish conditions to tasks, evidence, deliverables, and status.",
+        "V014 remains the flexible one-by-one tasking alternate for exploratory workflows.",
         "Root `AGENTS.md` is restored as the standard Codex project entrypoint.",
     ]
     compare_latest_list = "\n".join(f"                <li>{escape(item)}</li>" for item in compare_latest_items)

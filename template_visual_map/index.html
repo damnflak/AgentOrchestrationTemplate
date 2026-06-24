@@ -132,7 +132,7 @@
     .badge.neutral { color: #334155; background: #e2e8f0; border-color: #cbd5e1; }
     .badge.blue { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
     .timeline-wrap { overflow-x: auto; padding: 4px 2px 12px; }
-    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(14, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
+    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(16, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
     .timeline-item {
       position: relative;
       border: 1px solid var(--line);
@@ -260,7 +260,7 @@
     <aside class="sidebar">
       <div class="brand">
         <h1>Template Evolution Map</h1>
-        <p>Plain-English guide to the orchestration templates from V000 to V013.</p>
+        <p>Plain-English guide to the orchestration templates from V000 to V015.</p>
       </div>
       <nav class="nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
@@ -268,7 +268,7 @@
         <a href="#functions">Function Map</a>
         <a href="#versions">Version Cards</a>
         <a href="#matrix">Matrix</a>
-        <a href="#compare">V000 to V013</a>
+        <a href="#compare">V000 to V015</a>
         <a href="#recommendations">Recommendations</a>
         <a href="#sources">Source Rules</a>
       </nav>
@@ -280,9 +280,9 @@
       <div class="topbar">
         <div>
           <strong>Agent Orchestration Template Family</strong>
-          <div class="meta">Generated 2026-06-05 12:26 from E:\AI Projects\AgentOrchestrationTemplate</div>
+          <div class="meta">Generated 2026-06-25 02:59 from E:\AI Projects\AgentOrchestrationTemplate</div>
         </div>
-        <span class="badge pass">V013 clean baseline</span>
+        <span class="badge pass">V015 legal baseline</span>
       </div>
 
       <div class="content">
@@ -294,10 +294,10 @@
             </div>
           </div>
           <div class="grid-4">
-            <div class="stat"><span>Versions</span><strong>14</strong><p>Expected: V000 through V013.</p></div>
-            <div class="stat"><span>Live validators</span><strong>14/14</strong><p>All current validators pass.</p></div>
-            <div class="stat"><span>Latest version</span><strong>V013</strong><p>AGENTS entrypoint template</p></div>
-            <div class="stat"><span>Current direction</span><strong>Standard Codex entrypoint</strong><p>Root AGENTS.md is restored for project discovery.</p></div>
+            <div class="stat"><span>Versions</span><strong>16</strong><p>Expected: V000 through V015.</p></div>
+            <div class="stat"><span>Live validators</span><strong>16/16</strong><p>All current validators pass.</p></div>
+            <div class="stat"><span>Latest version</span><strong>V015</strong><p>Upfront task-planning legal template</p></div>
+            <div class="stat"><span>Current direction</span><strong>Plan-ahead legal baseline</strong><p>Predictable legal projects use complete or near-complete task lists plus original-request coverage before spawned work begins.</p></div>
           </div>
         </section>
 
@@ -305,8 +305,8 @@
           <div class="panel">
             <span class="badge pass">Clean baseline</span>
             <div>
-              <strong>V013 is the current clean baseline</strong>
-              <span>V013 restores the standard local `AGENTS.md` Codex entrypoint. The V013 validator passes and the quality scan reports NO_FINDINGS / 100 Green.</span>
+              <strong>V015 is the current legal/predictable-project baseline</strong>
+              <span>V015 is the current legal/predictable-project baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass.</span>
             </div>
           </div>
         </section>
@@ -364,7 +364,7 @@
         <section id="compare">
           <div class="section-head">
             <div>
-              <h2>V000 to V013</h2>
+              <h2>V000 to V015</h2>
               <p>The original template was a two-role workspace. The current template is a governed orchestration system with standard Codex entrypoint discovery, quality checks, run state, and recovery rules.</p>
             </div>
           </div>
@@ -379,12 +379,15 @@
               </ul>
             </div>
             <div class="panel">
-              <h3>V013 Current Clean Baseline</h3>
+              <h3>V015 Legal Plan-Ahead Baseline</h3>
               <ul class="compare-list">
                 <li>Lead Planner orchestrates work and decisions.</li>
                 <li>Executor and Reviewer work should be handled by spawned subagents.</li>
                 <li>Evidence and inventory work belongs inside bounded Executor tasks.</li>
-                <li>Quality and run-state folders support cleansing, automated runs, and recovery.</li>
+                <li>PLAN.md now contains checks and risks; RUN_STATUS.md now contains checkpoints.</li>
+                <li>V015 requires all or most predictable legal tasks to be written in full at the beginning.</li>
+                <li>The Original Request Coverage Gate maps requested finish conditions to tasks, evidence, deliverables, and status.</li>
+                <li>V014 remains the flexible one-by-one tasking alternate for exploratory workflows.</li>
                 <li>Root `AGENTS.md` is restored as the standard Codex project entrypoint.</li>
               </ul>
             </div>
@@ -419,9 +422,9 @@
   </div>
 
   <script id="template-data" type="application/json">{
-  "generatedAt": "2026-06-05 12:26",
+  "generatedAt": "2026-06-25 02:59",
   "root": "E:\\AI Projects\\AgentOrchestrationTemplate",
-  "versionCount": 14,
+  "versionCount": 16,
   "versions": [
     {
       "id": "V000",
@@ -496,7 +499,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": true,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -628,7 +634,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": true,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -749,7 +758,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": true,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -896,7 +908,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1051,7 +1066,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1245,7 +1263,10 @@
           "subagentIntelligence": false,
           "spawnOnly": false,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1407,7 +1428,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1569,7 +1593,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1731,7 +1758,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -1893,7 +1923,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": false,
-          "staleRecovery": false
+          "staleRecovery": false,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -2052,7 +2085,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": true,
-          "staleRecovery": true
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -2233,7 +2269,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": true,
-          "staleRecovery": true
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -2403,7 +2442,10 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": true,
-          "staleRecovery": true
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
@@ -2419,14 +2461,14 @@
     {
       "id": "V013",
       "name": "AGENTS entrypoint template",
-      "status": "Approved",
+      "status": "Superseded",
       "created": "2026-06-02",
       "source": "V012",
       "mainChange": "Restored standard local AGENTS.md project entrypoint discovery and replaced CODEX_ENTRYPOINT.md references while keeping V012 workflow rules unchanged.",
       "changedAreas": "AGENTS.md; README.md; 00_instructions prompts; 02_plan/TASKS.md; scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; tests/quality_scan/fixtures/README.md; template_visual_map/index.html",
       "workbookValidation": "Passed - V013 validator passed; quality scan NO_FINDINGS / 100 Green; quality scan tests passed",
-      "approval": "Current clean baseline",
-      "notes": "Created from V012. Replaced CODEX_ENTRYPOINT.md with standard local AGENTS.md for Codex project discovery. Role boundaries, folder structure, role-specific subagent intelligence, stale recovery, cleansing, asset trust, and validation scope were otherwise preserved.",
+      "approval": "Superseded by V014",
+      "notes": "Created from V012. Replaced CODEX_ENTRYPOINT.md with standard local AGENTS.md for Codex project discovery. Role boundaries, folder structure, role-specific subagent intelligence, stale recovery, cleansing, asset trust, and validation scope were otherwise preserved. Superseded by V014 simplification baseline on 2026-06-23.",
       "changes": [
         {
           "Version ID": "V013",
@@ -2573,13 +2615,384 @@
           "subagentIntelligence": true,
           "spawnOnly": true,
           "noExplorer": true,
-          "staleRecovery": true
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
         },
         "validator": {
           "status": "pass",
           "label": "Live pass",
           "summary": "Workspace validator passed now.",
           "raw": "Workspace validation passed.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V014",
+      "name": "Simplification flexible-tasking template",
+      "status": "Approved",
+      "created": "2026-06-23",
+      "source": "V013",
+      "mainChange": "Simplified the V013 template and now explicitly allows flexible one-by-one task creation for exploratory, uncertain, or low-token workflows.",
+      "changedAreas": "Planner-executor temp V014 simplification flexible-tasking template; 02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions/PLANNER_PROMPT_TEMPLATE.md; scripts/quality_scan.ps1",
+      "workbookValidation": "Passed - V014 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
+      "approval": "Alternate flexible-tasking baseline",
+      "notes": "V014 remains approved for exploratory, uncertain, or low-token workflows. V015 is the recommended baseline for predictable legal-context projects.",
+      "changes": [
+        {
+          "Version ID": "V014",
+          "Change Item": "Create V014 from V013",
+          "Change Type": "Version copy",
+          "File / Folder": "Planner-executor temp V014 simplification flexible-tasking template",
+          "Before": "V013 was the current clean baseline before V014",
+          "After": "New V014 sibling template created from V013; later renamed in place to clarify flexible-tasking behavior",
+          "Reason": "Create a simplification version without modifying V013 in place",
+          "Evidence Location": "V014 folder exists under flexible-tasking name; V013 folder remains as a sibling template",
+          "Notes": "No local VERSION_CONTROL.xlsx copied into V014; version ID remains V014"
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Merge plan support files",
+          "Change Type": "Structure simplification",
+          "File / Folder": "02_plan/PLAN.md; 02_plan/TESTS.md; 02_plan/RISKS.md",
+          "Before": "Tests and risks lived in separate files",
+          "After": "Checks/validation and risks/re-plan triggers are sections inside PLAN.md; TESTS.md and RISKS.md removed",
+          "Reason": "Reduce duplicated planning files in copied projects",
+          "Evidence Location": "V014 validator passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Simplify task register instructions",
+          "Change Type": "Template simplification",
+          "File / Folder": "02_plan/TASKS.md; 00_instructions/*.md",
+          "Before": "TASKS.md contained duplicated copyable Lead Planner, Executor, and Reviewer instruction blocks",
+          "After": "TASKS.md references canonical prompt templates in 00_instructions",
+          "Reason": "Keep role instructions in one canonical place",
+          "Evidence Location": "V014 validator passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Merge checkpoints into run status",
+          "Change Type": "Run-state simplification",
+          "File / Folder": "07_run_state/RUN_STATUS.md; 07_run_state/CHECKPOINTS.md",
+          "Before": "Checkpoints lived in a separate CHECKPOINTS.md file",
+          "After": "RUN_STATUS.md contains the checkpoint section; CHECKPOINTS.md removed",
+          "Reason": "Keep live state and resume checkpoints together",
+          "Evidence Location": "V014 validator passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Fold cleansing mode into Planner prompt",
+          "Change Type": "Prompt simplification",
+          "File / Folder": "00_instructions/PLANNER_PROMPT_TEMPLATE.md; 00_instructions/CLEANSING_RUN_PROMPT_TEMPLATE.md",
+          "Before": "Cleansing had a separate prompt template",
+          "After": "Planner prompt contains a Planner-led cleansing mode section; separate cleansing prompt removed",
+          "Reason": "Avoid a separate prompt for a Planner-owned operating mode",
+          "Evidence Location": "V014 validator passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Simplify quality controls",
+          "Change Type": "Quality simplification",
+          "File / Folder": "06_quality/PROJECT_EXPERIENCE.md; CLEANUP_BACKLOG.md; SUPPRESSIONS.md; removed scorecard/drift/cleansing/principle files",
+          "Before": "Quality folder used project/golden principles, drift report, scorecard, change log, and cleansing log",
+          "After": "Quality folder keeps one project experience/principles file, cleanup backlog, and suppressions; scoring removed",
+          "Reason": "Preserve mistake-prevention controls without the heavier score system",
+          "Evidence Location": "V014 quality scan NO_FINDINGS",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Remove copied scanner fixtures",
+          "Change Type": "Test simplification",
+          "File / Folder": "tests/quality_scan/fixtures; scripts/test_quality_scan.ps1",
+          "Before": "Template copied test fixture folders into each project template",
+          "After": "Fixture folders removed; scanner tests create temporary fixtures at runtime",
+          "Reason": "Keep template-development fixtures out of copied project workspaces",
+          "Evidence Location": "V014 quality scan tests passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Update validator and quality scanner",
+          "Change Type": "Script update",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Scripts enforced V013 quality-score files and split support files",
+          "After": "Scripts enforce V014 structure and setting shape only; quality scan reports NO_FINDINGS when clean",
+          "Reason": "Keep validation focused on workspace/template structure",
+          "Evidence Location": "V014 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Update tracking and explanation",
+          "Change Type": "Version tracking update",
+          "File / Folder": "VERSION_CONTROL.xlsx; README.md; template_visual_map/generate_map.py; template_visual_map/index.html",
+          "Before": "Repository-level tracking identified V013 as the current clean baseline",
+          "After": "Tracking identifies V014 as the current clean baseline",
+          "Reason": "Reflect the new simplification version after checks passed",
+          "Evidence Location": "Workbook and visual map updated after V014 checks",
+          "Notes": ""
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Narrow validator and read policy cleanup",
+          "Change Type": "In-place cleanup",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; README.md; AGENTS.md; prompt templates; template_visual_map/generate_map.py",
+          "Before": "Validator still enforced prompt wording and stale-reference hygiene; docs/prompts still had broad-read wording; visual map probed retired V013 files as primary feature signals",
+          "After": "Validator is structure/config focused; quality scan owns wording hygiene; role read policy is narrow and relevant-file based; visual map detects current V014 files first",
+          "Reason": "Keep V014 as the then-current clean baseline during this in-place cleanup before V015 existed",
+          "Evidence Location": "V014 validator passed; quality scan NO_FINDINGS; quality scan tests passed; visual map regenerated",
+          "Notes": "Minor in-place cleanup requested after V014 creation; V014 later became alternate flexible-tasking baseline after V015"
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Rename V014 flexible-tasking baseline",
+          "Change Type": "In-place clarification",
+          "File / Folder": "Planner-executor temp V014 simplification flexible-tasking template; README.md; VERSION_CONTROL.xlsx; template_visual_map",
+          "Before": "V014 was named simplification template and did not visibly identify its flexible one-by-one tasking behavior",
+          "After": "V014 folder and tracking name identify it as simplification flexible-tasking template",
+          "Reason": "Keep V014 behavior distinct from V015 plan-ahead behavior",
+          "Evidence Location": "V014 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
+          "Notes": "Version ID remains V014"
+        },
+        {
+          "Version ID": "V014",
+          "Change Item": "Make one-by-one task creation explicit",
+          "Change Type": "Prompt/template clarification",
+          "File / Folder": "V014 README.md; 02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions/PLANNER_PROMPT_TEMPLATE.md; scripts/quality_scan.ps1",
+          "Before": "Flexible task creation was implied by the simplified workflow",
+          "After": "V014 explicitly allows a clear plan plus the next executable task, with later tasks added after completion/review",
+          "Reason": "Support exploratory, uncertain, or low-token workflows while keeping task handoffs fully specified",
+          "Evidence Location": "V014 quality scan NO_FINDINGS",
+          "Notes": "V014 does not require all tasks upfront"
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V014 simplification flexible-tasking template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V014 simplification flexible-tasking template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "AGENTS.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [
+          "CLEANUP_BACKLOG.md",
+          "PROJECT_EXPERIENCE.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 25,
+        "sizeKb": 54.6,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true,
+          "flexibleTasking": true,
+          "upfrontTaskPlanning": false,
+          "originalRequestCoverage": false
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "VALIDATION_PASSED\nRoot: E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V014 simplification flexible-tasking template\nV014 simplified template structure is valid.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V015",
+      "name": "Upfront task-planning legal template",
+      "status": "Approved",
+      "created": "2026-06-25",
+      "source": "V014",
+      "mainChange": "Created a stricter legal-context default requiring upfront task planning and original-request coverage so requested finish conditions are not lost.",
+      "changedAreas": "02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions; 04_review; 07_run_state/AUTOMATION_DECISIONS.md; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; template_visual_map",
+      "workbookValidation": "Passed - V015 validator, quality scan, and quality scan tests passed after original-request coverage amendment",
+      "approval": "Current legal/predictable-project baseline",
+      "notes": "V015 remains the legal/predictable-project baseline. In-place amendment added Original Request Coverage Gate on 2026-06-25; no V016 created.",
+      "changes": [
+        {
+          "Version ID": "V015",
+          "Change Item": "Create V015 from V014",
+          "Change Type": "Version copy",
+          "File / Folder": "Planner-executor temp V015 upfront-task-planning legal template",
+          "Before": "V014 flexible-tasking baseline",
+          "After": "New V015 sibling template created from amended V014",
+          "Reason": "Create a stricter legal-context default without removing the flexible V014 option",
+          "Evidence Location": "V015 folder exists and V014 remains as sibling template",
+          "Notes": "V015 name reflects plan-ahead pattern"
+        },
+        {
+          "Version ID": "V015",
+          "Change Item": "Require upfront task planning for legal work",
+          "Change Type": "Workflow policy change",
+          "File / Folder": "V015 README.md; 02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions/PLANNER_PROMPT_TEMPLATE.md; 00_instructions/AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "Before": "V014 allowed flexible one-by-one task creation",
+          "After": "V015 requires complete or near-complete task lists with full detail fields for known tasks at the beginning",
+          "Reason": "Predictable legal-context projects benefit from plan-ahead task control",
+          "Evidence Location": "V015 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
+          "Notes": "Tentative tasks remain allowed only for genuinely unknown future work"
+        },
+        {
+          "Version ID": "V015",
+          "Change Item": "Update tracking and visual explanation",
+          "Change Type": "Version tracking update",
+          "File / Folder": "README.md; VERSION_CONTROL.xlsx; template_visual_map/generate_map.py; template_visual_map/index.html",
+          "Before": "Repository-level tracking identified V014 as current clean baseline",
+          "After": "Tracking distinguishes V014 flexible baseline from V015 legal/predictable-project baseline",
+          "Reason": "Make the task-planning mode choice visible in repository-level explanation",
+          "Evidence Location": "Visual map regenerated; all version validators passed during generation",
+          "Notes": "V015 is recommended for predictable legal work; V014 remains alternate flexible baseline"
+        },
+        {
+          "Version ID": "V015",
+          "Change Item": "Add Original Request Coverage Gate",
+          "Change Type": "In-place guardrail amendment",
+          "File / Folder": "02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions prompts; 04_review templates; 07_run_state/AUTOMATION_DECISIONS.md; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Planner could narrow acceptance criteria and miss requested cleanup, tests, sample runs, visual QA, or final checks despite passing validation/review.",
+          "After": "Original-request coverage map and finalization/review checks require material finish conditions to be planned, evidenced, completed, or approved as deferred/out of scope.",
+          "Reason": "Prevent early-stop coverage loss while keeping the validator focused on workspace/template structure.",
+          "Evidence Location": "V015 validator passed; quality scan NO_FINDINGS; quality scan tests passed; visual map regenerated.",
+          "Notes": "No V016 created; task-completion enforcement stays out of validate_workspace.ps1."
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V015 upfront-task-planning legal template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V015 upfront-task-planning legal template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "AGENTS.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [
+          "CLEANUP_BACKLOG.md",
+          "PROJECT_EXPERIENCE.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 25,
+        "sizeKb": 61.5,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": true,
+          "originalRequestCoverage": true
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "VALIDATION_PASSED\nRoot: E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V015 upfront-task-planning legal template\nV015 upfront-task-planning legal template structure is valid.",
           "exitCode": 0
         }
       },
@@ -2621,7 +3034,7 @@
     {
       "key": "quality",
       "label": "Quality and cleansing",
-      "plain": "Principles, drift reports, scorecards, suppressions, and cleanup backlog for template hygiene."
+      "plain": "Project experience/principles, suppressions, cleanup backlog, and a structure-focused scanner for template hygiene."
     },
     {
       "key": "subagentIntelligence",
@@ -2641,19 +3054,34 @@
     {
       "key": "staleRecovery",
       "label": "Stale subagent recovery",
-      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V013 keeps that policy."
+      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V014 and V015 keep that policy."
+    },
+    {
+      "key": "flexibleTasking",
+      "label": "Flexible one-by-one tasking",
+      "plain": "V014 makes one-by-one task creation explicit for exploratory, uncertain, or low-token workflows."
+    },
+    {
+      "key": "upfrontTaskPlanning",
+      "label": "Upfront task planning",
+      "plain": "V015 requires complete or near-complete task planning at the beginning for predictable legal-context work."
+    },
+    {
+      "key": "originalRequestCoverage",
+      "label": "Original request coverage",
+      "plain": "V015 maps each material user-request item to tasks, acceptance criteria, evidence, deliverables, and status so finish conditions are not lost."
     }
   ],
   "recommendations": [
     {
       "kind": "Keep",
-      "title": "Use V013 as the current clean baseline",
-      "body": "V013 keeps the V012 workflow and restores standard Codex project discovery through local AGENTS.md. The validator and quality scan both pass."
+      "title": "Use V015 for predictable legal work",
+      "body": "V015 keeps the simplified V014 structure but requires full or near-full upfront task planning and original-request coverage for legal projects with predictable workstreams."
     },
     {
       "kind": "Keep",
-      "title": "Keep the no separate evidence-gathering role shape",
-      "body": "The latest structure is easier to teach: Lead Planner orchestrates, Executor performs evidence and implementation tasks, Reviewer checks, and quality/run-state layers stay explicit."
+      "title": "Keep V014 as the flexible alternate",
+      "body": "V014 remains useful for exploratory, uncertain, or low-token workflows because it allows a plan plus the next fully specified task."
     },
     {
       "kind": "Keep",
@@ -2662,8 +3090,8 @@
     },
     {
       "kind": "Merge",
-      "title": "Merge lesson memory into quality principles",
-      "body": "V005 already replaced the experience layer with project/golden principles. Avoid adding a second lesson system unless it has a different owner and lifecycle."
+      "title": "Keep tasking modes distinct",
+      "body": "Do not blur V014 and V015: flexible one-by-one tasking is an alternate mode, while V015 is the stricter legal-context default."
     },
     {
       "kind": "Remove",

@@ -7,15 +7,15 @@ The templates are designed for project folders where AI agents work with clear r
 ## What Is Included
 
 - `Planner-executor temp oringal ver`: original V000 baseline.
-- `Planner-executor temp V001 ...` through `Planner-executor temp V013 ...`: versioned template copies.
+- `Planner-executor temp V001 ...` through `Planner-executor temp V015 ...`: versioned template copies.
 - `VERSION_CONTROL.xlsx`: workbook tracking version history, validation notes, change details, and use rules.
 - `template_visual_map/index.html`: interactive visual map explaining the version evolution, structure, function parts, and current recommendations.
 
 ## Current Version Direction
 
-The newest template direction is V013, the AGENTS entrypoint template. It keeps the V012 workflow, restores the standard local `AGENTS.md` Codex project entrypoint, keeps role-specific spawned-subagent intelligence settings, and preserves quality, run-state, cleansing, asset-trust, and stale-subagent recovery rules.
+The newest template direction is V015, the upfront task-planning legal template. It keeps the simplified V014 structure but makes complete or near-complete task planning and original-request coverage the default for predictable legal-context projects.
 
-V013 is the current clean baseline. Its validator passes, its quality scan reports `NO_FINDINGS / 100 Green`, and its scanner tests pass.
+V015 is the recommended baseline for predictable legal work. V014 remains the alternate flexible-tasking baseline for exploratory, uncertain, or low-token workflows where one-by-one task creation is useful.
 
 ## How To Use This Repository
 
@@ -27,7 +27,7 @@ V013 is the current clean baseline. Its validator passes, its quality scan repor
 
 ## Future Updates
 
-When changing the templates, update the relevant version folder, record the change in `VERSION_CONTROL.xlsx`, run the validator, then commit the change with Git.
+When changing the templates, update the relevant version folder, record the change in `VERSION_CONTROL.xlsx`, run the validator and quality scan, regenerate `template_visual_map/index.html` when tracking or visual-map inputs changed, then commit the change with Git.
 
 Basic Git update flow:
 
