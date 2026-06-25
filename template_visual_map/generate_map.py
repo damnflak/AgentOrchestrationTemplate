@@ -74,7 +74,7 @@ FUNCTIONS = [
     {
         "key": "staleRecovery",
         "label": "Stale subagent recovery",
-        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V014 and V015 keep that policy.",
+        "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; later versions keep that policy.",
     },
     {
         "key": "flexibleTasking",
@@ -91,14 +91,29 @@ FUNCTIONS = [
         "label": "Original request coverage",
         "plain": "V015 maps each material user-request item to tasks, acceptance criteria, evidence, deliverables, and status so finish conditions are not lost.",
     },
+    {
+        "key": "runIsolation",
+        "label": "Run-isolated workspaces",
+        "plain": "V016 separates each amendment, rerun, retest, or user-instruction round under its own 03_src and 05_output run folders.",
+    },
+    {
+        "key": "sourceFreshness",
+        "label": "Source freshness gate",
+        "plain": "V016 requires old files to be classified before reuse so prior output, matrices, reports, scripts, and drafts do not become current facts by accident.",
+    },
 ]
 
 
 RECOMMENDATIONS = [
     {
         "kind": "Keep",
-        "title": "Use V015 for predictable legal work",
-        "body": "V015 keeps the simplified V014 structure but requires full or near-full upfront task planning and original-request coverage for legal projects with predictable workstreams.",
+        "title": "Use V016 for multi-round projects",
+        "body": "V016 keeps V015 planning discipline and adds run-isolated workspaces plus source freshness checks for amendments, reruns, retests, and revised outputs.",
+    },
+    {
+        "kind": "Keep",
+        "title": "Keep V015 for simpler plan-ahead legal work",
+        "body": "V015 remains useful when a project needs upfront task planning and original-request coverage but not run-by-run source/output isolation.",
     },
     {
         "kind": "Keep",
@@ -113,7 +128,7 @@ RECOMMENDATIONS = [
     {
         "kind": "Merge",
         "title": "Keep tasking modes distinct",
-        "body": "Do not blur V014 and V015: flexible one-by-one tasking is an alternate mode, while V015 is the stricter legal-context default.",
+        "body": "Do not blur V014, V015, and V016: flexible one-by-one tasking, plan-ahead legal tasking, and run-isolated multi-round work solve different problems.",
     },
     {
         "kind": "Remove",
@@ -279,6 +294,21 @@ def scan_version(version_path: Path) -> dict[str, object]:
             version_path / "07_run_state" / "AUTOMATION_DECISIONS.md",
         ]
     )
+    run_isolation_text = " ".join(
+        read_text(path).lower()
+        for path in [
+            version_path / "README.md",
+            version_path / "AGENTS.md",
+            version_path / "03_src" / "README.md",
+            version_path / "05_output" / "README.md",
+            version_path / "02_plan" / "PLAN.md",
+            version_path / "02_plan" / "TASKS.md",
+            instructions / "PLANNER_PROMPT_TEMPLATE.md",
+            instructions / "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+            instructions / "EXECUTOR_PROMPT_TEMPLATE.md",
+            instructions / "REVIEWER_PROMPT_TEMPLATE.md",
+        ]
+    )
     flexible_tasking = bool(
         re.search(
             r"\b(allows?|uses|allowing)\s+(?:flexible\s+)?one-by-one task creation\b",
@@ -315,6 +345,9 @@ def scan_version(version_path: Path) -> dict[str, object]:
         "upfrontTaskPlanning": upfront_task_planning,
         "originalRequestCoverage": "original request coverage gate" in coverage_text
         or "original-request coverage map" in coverage_text,
+        "runIsolation": "03_src/runs" in run_isolation_text and "05_output" in run_isolation_text
+        and "top-level isolation unit is the run" in run_isolation_text,
+        "sourceFreshness": "source freshness gate" in run_isolation_text and "reuse assessment" in run_isolation_text,
     }
 
     quality_files = []
@@ -427,7 +460,10 @@ def build_html(data: dict[str, object]) -> str:
     latest_name = str(latest.get("name", ""))
     scope_label = f"V000 to {latest_id}" if latest_id else "Version scope"
     expected_text = f"Expected: V000 through {latest_id}." if latest_id else "Expected version range unavailable."
-    if latest_id == "V015":
+    if latest_id == "V016":
+        current_direction_title = "Run-isolated multi-round baseline"
+        current_direction_body = "Multi-round projects isolate each amendment, rerun, retest, or user-instruction round and gate reuse through source freshness checks."
+    elif latest_id == "V015":
         current_direction_title = "Plan-ahead legal baseline"
         current_direction_body = "Predictable legal projects use complete or near-complete task lists plus original-request coverage before spawned work begins."
     elif latest_id == "V014":
@@ -443,7 +479,7 @@ def build_html(data: dict[str, object]) -> str:
     top_badge_text = (
         f"{conflict_count} live discrepancy{'ies' if conflict_count != 1 else ''}"
         if conflict_count
-        else ("V015 legal baseline" if latest_id == "V015" else f"{latest_id} clean baseline")
+        else ("V016 multi-round baseline" if latest_id == "V016" else "V015 legal baseline" if latest_id == "V015" else f"{latest_id} clean baseline")
     )
     health_class = "alert" if conflict_count else "panel"
     health_badge_class = "warn" if conflict_count else "pass"
@@ -452,7 +488,9 @@ def build_html(data: dict[str, object]) -> str:
         "Current discrepancy to review"
         if conflict_count
         else (
-            "V015 is the current legal/predictable-project baseline"
+            "V016 is the current run-isolated multi-round baseline"
+            if latest_id == "V016"
+            else "V015 is the current legal/predictable-project baseline"
             if latest_id == "V015"
             else f"{latest_id} is the current clean baseline"
         )
@@ -461,12 +499,16 @@ def build_html(data: dict[str, object]) -> str:
         "A live validator or workbook mismatch is present. Review the affected version card before approving the newest baseline."
         if conflict_count
         else (
-            f"{latest_id} is the current legal/predictable-project baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass."
+            f"{latest_id} is the current run-isolated multi-round baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass."
+            if latest_id == "V016"
+            else f"{latest_id} is the current legal/predictable-project baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass."
             if latest_id == "V015"
             else f"{latest_id} restores the standard local `AGENTS.md` Codex entrypoint. The {latest_id} validator passes and the quality scan reports NO_FINDINGS."
         )
     )
-    if latest_id == "V015":
+    if latest_id == "V016":
+        compare_latest_title = "V016 Run-Isolated Multi-Round Baseline"
+    elif latest_id == "V015":
         compare_latest_title = "V015 Legal Plan-Ahead Baseline"
     else:
         compare_latest_title = f"{latest_id} Current Clean Baseline" if latest_id else "Current Clean Baseline"
@@ -477,6 +519,9 @@ def build_html(data: dict[str, object]) -> str:
         "PLAN.md now contains checks and risks; RUN_STATUS.md now contains checkpoints.",
         "V015 requires all or most predictable legal tasks to be written in full at the beginning.",
         "The Original Request Coverage Gate maps requested finish conditions to tasks, evidence, deliverables, and status.",
+        "V016 isolates each amendment, rerun, retest, or user-instruction round under its own 03_src run folder.",
+        "V016 keeps final deliverables in run-specific 05_output folders and treats old outputs as historical or comparison material unless reverified.",
+        "The Source Freshness Gate classifies old files before reuse as current source, reusable reference, prior-run baseline only, stale/superseded, or final approved output.",
         "V014 remains the flexible one-by-one tasking alternate for exploratory workflows.",
         "Root `AGENTS.md` is restored as the standard Codex project entrypoint.",
     ]

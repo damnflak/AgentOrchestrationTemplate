@@ -132,7 +132,7 @@
     .badge.neutral { color: #334155; background: #e2e8f0; border-color: #cbd5e1; }
     .badge.blue { color: #1d4ed8; background: #dbeafe; border-color: #bfdbfe; }
     .timeline-wrap { overflow-x: auto; padding: 4px 2px 12px; }
-    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(16, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
+    .timeline { min-width: 1080px; display: grid; grid-template-columns: repeat(17, minmax(110px, 1fr)); gap: 10px; align-items: stretch; }
     .timeline-item {
       position: relative;
       border: 1px solid var(--line);
@@ -260,7 +260,7 @@
     <aside class="sidebar">
       <div class="brand">
         <h1>Template Evolution Map</h1>
-        <p>Plain-English guide to the orchestration templates from V000 to V015.</p>
+        <p>Plain-English guide to the orchestration templates from V000 to V016.</p>
       </div>
       <nav class="nav" aria-label="Page sections">
         <a href="#overview">Overview</a>
@@ -268,7 +268,7 @@
         <a href="#functions">Function Map</a>
         <a href="#versions">Version Cards</a>
         <a href="#matrix">Matrix</a>
-        <a href="#compare">V000 to V015</a>
+        <a href="#compare">V000 to V016</a>
         <a href="#recommendations">Recommendations</a>
         <a href="#sources">Source Rules</a>
       </nav>
@@ -280,9 +280,9 @@
       <div class="topbar">
         <div>
           <strong>Agent Orchestration Template Family</strong>
-          <div class="meta">Generated 2026-06-25 02:59 from E:\AI Projects\AgentOrchestrationTemplate</div>
+          <div class="meta">Generated 2026-06-25 21:19 from E:\AI Projects\AgentOrchestrationTemplate</div>
         </div>
-        <span class="badge pass">V015 legal baseline</span>
+        <span class="badge pass">V016 multi-round baseline</span>
       </div>
 
       <div class="content">
@@ -294,10 +294,10 @@
             </div>
           </div>
           <div class="grid-4">
-            <div class="stat"><span>Versions</span><strong>16</strong><p>Expected: V000 through V015.</p></div>
-            <div class="stat"><span>Live validators</span><strong>16/16</strong><p>All current validators pass.</p></div>
-            <div class="stat"><span>Latest version</span><strong>V015</strong><p>Upfront task-planning legal template</p></div>
-            <div class="stat"><span>Current direction</span><strong>Plan-ahead legal baseline</strong><p>Predictable legal projects use complete or near-complete task lists plus original-request coverage before spawned work begins.</p></div>
+            <div class="stat"><span>Versions</span><strong>17</strong><p>Expected: V000 through V016.</p></div>
+            <div class="stat"><span>Live validators</span><strong>17/17</strong><p>All current validators pass.</p></div>
+            <div class="stat"><span>Latest version</span><strong>V016</strong><p>Run-isolated multi-round template</p></div>
+            <div class="stat"><span>Current direction</span><strong>Run-isolated multi-round baseline</strong><p>Multi-round projects isolate each amendment, rerun, retest, or user-instruction round and gate reuse through source freshness checks.</p></div>
           </div>
         </section>
 
@@ -305,8 +305,8 @@
           <div class="panel">
             <span class="badge pass">Clean baseline</span>
             <div>
-              <strong>V015 is the current legal/predictable-project baseline</strong>
-              <span>V015 is the current legal/predictable-project baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass.</span>
+              <strong>V016 is the current run-isolated multi-round baseline</strong>
+              <span>V016 is the current run-isolated multi-round baseline. Its validator passes, quality scan reports NO_FINDINGS, and scanner tests pass.</span>
             </div>
           </div>
         </section>
@@ -364,7 +364,7 @@
         <section id="compare">
           <div class="section-head">
             <div>
-              <h2>V000 to V015</h2>
+              <h2>V000 to V016</h2>
               <p>The original template was a two-role workspace. The current template is a governed orchestration system with standard Codex entrypoint discovery, quality checks, run state, and recovery rules.</p>
             </div>
           </div>
@@ -379,7 +379,7 @@
               </ul>
             </div>
             <div class="panel">
-              <h3>V015 Legal Plan-Ahead Baseline</h3>
+              <h3>V016 Run-Isolated Multi-Round Baseline</h3>
               <ul class="compare-list">
                 <li>Lead Planner orchestrates work and decisions.</li>
                 <li>Executor and Reviewer work should be handled by spawned subagents.</li>
@@ -387,6 +387,9 @@
                 <li>PLAN.md now contains checks and risks; RUN_STATUS.md now contains checkpoints.</li>
                 <li>V015 requires all or most predictable legal tasks to be written in full at the beginning.</li>
                 <li>The Original Request Coverage Gate maps requested finish conditions to tasks, evidence, deliverables, and status.</li>
+                <li>V016 isolates each amendment, rerun, retest, or user-instruction round under its own 03_src run folder.</li>
+                <li>V016 keeps final deliverables in run-specific 05_output folders and treats old outputs as historical or comparison material unless reverified.</li>
+                <li>The Source Freshness Gate classifies old files before reuse as current source, reusable reference, prior-run baseline only, stale/superseded, or final approved output.</li>
                 <li>V014 remains the flexible one-by-one tasking alternate for exploratory workflows.</li>
                 <li>Root `AGENTS.md` is restored as the standard Codex project entrypoint.</li>
               </ul>
@@ -422,9 +425,9 @@
   </div>
 
   <script id="template-data" type="application/json">{
-  "generatedAt": "2026-06-25 02:59",
+  "generatedAt": "2026-06-25 21:19",
   "root": "E:\\AI Projects\\AgentOrchestrationTemplate",
-  "versionCount": 16,
+  "versionCount": 17,
   "versions": [
     {
       "id": "V000",
@@ -502,7 +505,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -637,7 +642,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -761,7 +768,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -911,7 +920,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1069,7 +1080,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1266,7 +1279,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1431,7 +1446,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1596,7 +1613,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1761,7 +1780,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -1926,7 +1947,9 @@
           "staleRecovery": false,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2088,7 +2111,9 @@
           "staleRecovery": true,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2272,7 +2297,9 @@
           "staleRecovery": true,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2445,7 +2472,9 @@
           "staleRecovery": true,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2618,7 +2647,9 @@
           "staleRecovery": true,
           "flexibleTasking": false,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2663,7 +2694,7 @@
           "After": "Checks/validation and risks/re-plan triggers are sections inside PLAN.md; TESTS.md and RISKS.md removed",
           "Reason": "Reduce duplicated planning files in copied projects",
           "Evidence Location": "V014 validator passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2674,7 +2705,7 @@
           "After": "TASKS.md references canonical prompt templates in 00_instructions",
           "Reason": "Keep role instructions in one canonical place",
           "Evidence Location": "V014 validator passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2685,7 +2716,7 @@
           "After": "RUN_STATUS.md contains the checkpoint section; CHECKPOINTS.md removed",
           "Reason": "Keep live state and resume checkpoints together",
           "Evidence Location": "V014 validator passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2696,7 +2727,7 @@
           "After": "Planner prompt contains a Planner-led cleansing mode section; separate cleansing prompt removed",
           "Reason": "Avoid a separate prompt for a Planner-owned operating mode",
           "Evidence Location": "V014 validator passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2707,7 +2738,7 @@
           "After": "Quality folder keeps one project experience/principles file, cleanup backlog, and suppressions; scoring removed",
           "Reason": "Preserve mistake-prevention controls without the heavier score system",
           "Evidence Location": "V014 quality scan NO_FINDINGS",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2718,7 +2749,7 @@
           "After": "Fixture folders removed; scanner tests create temporary fixtures at runtime",
           "Reason": "Keep template-development fixtures out of copied project workspaces",
           "Evidence Location": "V014 quality scan tests passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2729,7 +2760,7 @@
           "After": "Scripts enforce V014 structure and setting shape only; quality scan reports NO_FINDINGS when clean",
           "Reason": "Keep validation focused on workspace/template structure",
           "Evidence Location": "V014 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2740,7 +2771,7 @@
           "After": "Tracking identifies V014 as the current clean baseline",
           "Reason": "Reflect the new simplification version after checks passed",
           "Evidence Location": "Workbook and visual map updated after V014 checks",
-          "Notes": ""
+          "Notes": null
         },
         {
           "Version ID": "V014",
@@ -2846,7 +2877,9 @@
           "staleRecovery": true,
           "flexibleTasking": true,
           "upfrontTaskPlanning": false,
-          "originalRequestCoverage": false
+          "originalRequestCoverage": false,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
@@ -2869,7 +2902,7 @@
       "changedAreas": "02_plan/PLAN.md; 02_plan/TASKS.md; 00_instructions; 04_review; 07_run_state/AUTOMATION_DECISIONS.md; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1; template_visual_map",
       "workbookValidation": "Passed - V015 validator, quality scan, and quality scan tests passed after original-request coverage amendment",
       "approval": "Current legal/predictable-project baseline",
-      "notes": "V015 remains the legal/predictable-project baseline. In-place amendment added Original Request Coverage Gate on 2026-06-25; no V016 created.",
+      "notes": "V015 remains the simpler plan-ahead legal baseline. V016 was later created as the run-isolated multi-round baseline.",
       "changes": [
         {
           "Version ID": "V015",
@@ -2913,7 +2946,7 @@
           "After": "Original-request coverage map and finalization/review checks require material finish conditions to be planned, evidenced, completed, or approved as deferred/out of scope.",
           "Reason": "Prevent early-stop coverage loss while keeping the validator focused on workspace/template structure.",
           "Evidence Location": "V015 validator passed; quality scan NO_FINDINGS; quality scan tests passed; visual map regenerated.",
-          "Notes": "No V016 created; task-completion enforcement stays out of validate_workspace.ps1."
+          "Notes": "V015 remains the simpler plan-ahead legal baseline; V016 was later created as the run-isolated multi-round baseline. Task-completion enforcement stays out of validate_workspace.ps1."
         }
       ],
       "scan": {
@@ -2986,13 +3019,168 @@
           "staleRecovery": true,
           "flexibleTasking": false,
           "upfrontTaskPlanning": true,
-          "originalRequestCoverage": true
+          "originalRequestCoverage": true,
+          "runIsolation": false,
+          "sourceFreshness": false
         },
         "validator": {
           "status": "pass",
           "label": "Live pass",
           "summary": "Workspace validator passed now.",
           "raw": "VALIDATION_PASSED\nRoot: E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V015 upfront-task-planning legal template\nV015 upfront-task-planning legal template structure is valid.",
+          "exitCode": 0
+        }
+      },
+      "conflict": false,
+      "conflictText": ""
+    },
+    {
+      "id": "V016",
+      "name": "Run-isolated multi-round template",
+      "status": "Approved",
+      "created": "2026-06-25",
+      "source": "V015",
+      "mainChange": "Approved current run-isolated multi-round baseline with run-level source/output isolation, Reuse Assessment, Source Freshness Gate, and bounded inventory exception.",
+      "changedAreas": "03_src/runs; 03_src/canonical; 03_src/shared; 05_output/current; 00_instructions; 02_plan; 04_review; 07_run_state; scripts; README.md",
+      "workbookValidation": "Passed - V016 validator, quality scan, and quality scan tests passed after sequencing amendment",
+      "approval": "Approved current run-isolated multi-round baseline",
+      "notes": "V016 is the current approved baseline for multi-round projects. It keeps V015 as the simpler plan-ahead legal baseline and V014 as the flexible one-by-one alternate.",
+      "changes": [
+        {
+          "Version ID": "V016",
+          "Change Item": "Create run-isolated V016 template",
+          "Change Type": "Version creation",
+          "File / Folder": "Planner-executor temp V016 run-isolated multi-round template",
+          "Before": "V015 had upfront planning but no explicit per-run workspace/output isolation for repeated amendments and reruns.",
+          "After": "Created V016 from V015 with run-level isolation and source freshness rules.",
+          "Reason": "Prevent old outputs, working matrices, reports, scripts, or drafts from being mistaken as current fact sources.",
+          "Evidence Location": "V016 validator; quality scan; quality scan tests",
+          "Notes": "V015 remains available as the simpler plan-ahead legal baseline."
+        },
+        {
+          "Version ID": "V016",
+          "Change Item": "Add run-isolated source and output structure",
+          "Change Type": "Folder structure change",
+          "File / Folder": "03_src/runs; 03_src/canonical; 03_src/shared; 05_output/current",
+          "Before": "03_src and 05_output were generic folders.",
+          "After": "03_src is organized by run/amendment/user-instruction round; 05_output is organized by delivery run.",
+          "Reason": "Make the run, not the task, the top-level isolation unit.",
+          "Evidence Location": "03_src/README.md; 05_output/README.md; scripts/validate_workspace.ps1",
+          "Notes": "Task folders may exist inside each run folder only as internal organization."
+        },
+        {
+          "Version ID": "V016",
+          "Change Item": "Add Reuse Assessment and Source Freshness Gate",
+          "Change Type": "Prompt and template rule change",
+          "File / Folder": "00_instructions; 02_plan; 04_review; 07_run_state",
+          "Before": "Old files could be reused without a clear source classification.",
+          "After": "Planner classifies current source, reusable reference, prior-run baseline only, stale/superseded, and final approved output before Executor work starts.",
+          "Reason": "Ensure old output/matrix/report/script/draft artifacts are not treated as current facts without revalidation.",
+          "Evidence Location": "PLANNER_PROMPT_TEMPLATE.md; EXECUTOR_PROMPT_TEMPLATE.md; REVIEWER_PROMPT_TEMPLATE.md; PLAN.md; TASKS.md",
+          "Notes": "Reviewer treats missing reuse/source freshness evidence as blocking unless approved and recorded."
+        },
+        {
+          "Version ID": "V016",
+          "Change Item": "Update V016 validation and quality scan",
+          "Change Type": "Script update",
+          "File / Folder": "scripts/validate_workspace.ps1; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "Checks did not require run-isolation structure or wording.",
+          "After": "Validator requires structural run/output folders; quality scan checks run isolation and freshness wording.",
+          "Reason": "Keep validator structural while quality scan catches template wording drift.",
+          "Evidence Location": "V016 validator passed; quality scan NO_FINDINGS; quality scan tests passed",
+          "Notes": "No task-completion enforcement added to validator."
+        },
+        {
+          "Version ID": "V016",
+          "Change Item": "Approve V016 and clarify inventory sequencing",
+          "Change Type": "In-place amendment",
+          "File / Folder": "VERSION_CONTROL.xlsx; 00_instructions; 02_plan; 04_review; 07_run_state; scripts/quality_scan.ps1; scripts/test_quality_scan.ps1",
+          "Before": "V016 was marked Needs Review and the reuse/source freshness gate could be read as blocking even bounded inventory evidence collection.",
+          "After": "Marked V016 approved/current and clarified that a read-only inventory Executor task may run before final gate completion, but implementation, cleanup, generation, and final-output work must wait for the post-inventory gate update.",
+          "Reason": "Resolve accepted review findings without creating V017.",
+          "Evidence Location": "V016 validator passed; quality scan NO_FINDINGS; quality scan tests passed; visual map regenerated.",
+          "Notes": "Validator remains structure-focused; wording hygiene stays in quality_scan.ps1."
+        }
+      ],
+      "scan": {
+        "folder": "Planner-executor temp V016 run-isolated multi-round template",
+        "path": "E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V016 run-isolated multi-round template",
+        "folders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state",
+          "scripts"
+        ],
+        "numberedFolders": [
+          "00_instructions",
+          "01_assets",
+          "02_plan",
+          "03_src",
+          "04_review",
+          "05_output",
+          "06_quality",
+          "07_run_state"
+        ],
+        "rootFiles": [
+          "AGENTS.md",
+          "README.md"
+        ],
+        "instructionFiles": [
+          "AUTOMATED_RUN_PROMPT_TEMPLATE.md",
+          "EXECUTOR_PROMPT_TEMPLATE.md",
+          "INITIAL_REQUEST.md",
+          "PLANNER_PROMPT_TEMPLATE.md",
+          "REVIEWER_PROMPT_TEMPLATE.md",
+          "Subagent_Intelligence.md",
+          "VALIDATION_INSTRUCTIONS.md"
+        ],
+        "scripts": [
+          "quality_scan.ps1",
+          "test_quality_scan.ps1",
+          "validate_workspace.bat",
+          "validate_workspace.ps1"
+        ],
+        "tests": [],
+        "qualityFiles": [
+          "CLEANUP_BACKLOG.md",
+          "PROJECT_EXPERIENCE.md",
+          "SUPPRESSIONS.md"
+        ],
+        "runStateFiles": [
+          "AUTOMATION_DECISIONS.md",
+          "RUN_STATUS.md",
+          "USER_NOTIFICATION.md"
+        ],
+        "fileCount": 31,
+        "sizeKb": 91.0,
+        "features": {
+          "twoAgent": true,
+          "experience": false,
+          "assetTrust": true,
+          "explorer": false,
+          "reviewer": true,
+          "automation": true,
+          "quality": true,
+          "subagentIntelligence": true,
+          "spawnOnly": true,
+          "noExplorer": true,
+          "staleRecovery": true,
+          "flexibleTasking": false,
+          "upfrontTaskPlanning": true,
+          "originalRequestCoverage": true,
+          "runIsolation": true,
+          "sourceFreshness": true
+        },
+        "validator": {
+          "status": "pass",
+          "label": "Live pass",
+          "summary": "Workspace validator passed now.",
+          "raw": "VALIDATION_PASSED\nRoot: E:\\AI Projects\\AgentOrchestrationTemplate\\Planner-executor temp V016 run-isolated multi-round template\nV016 run-isolated multi-round template structure is valid.",
           "exitCode": 0
         }
       },
@@ -3054,7 +3242,7 @@
     {
       "key": "staleRecovery",
       "label": "Stale subagent recovery",
-      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; V014 and V015 keep that policy."
+      "plain": "V011 adds checkpoint rules, one recovery attempt, and clear escalation if a spawned subagent stalls; later versions keep that policy."
     },
     {
       "key": "flexibleTasking",
@@ -3070,13 +3258,28 @@
       "key": "originalRequestCoverage",
       "label": "Original request coverage",
       "plain": "V015 maps each material user-request item to tasks, acceptance criteria, evidence, deliverables, and status so finish conditions are not lost."
+    },
+    {
+      "key": "runIsolation",
+      "label": "Run-isolated workspaces",
+      "plain": "V016 separates each amendment, rerun, retest, or user-instruction round under its own 03_src and 05_output run folders."
+    },
+    {
+      "key": "sourceFreshness",
+      "label": "Source freshness gate",
+      "plain": "V016 requires old files to be classified before reuse so prior output, matrices, reports, scripts, and drafts do not become current facts by accident."
     }
   ],
   "recommendations": [
     {
       "kind": "Keep",
-      "title": "Use V015 for predictable legal work",
-      "body": "V015 keeps the simplified V014 structure but requires full or near-full upfront task planning and original-request coverage for legal projects with predictable workstreams."
+      "title": "Use V016 for multi-round projects",
+      "body": "V016 keeps V015 planning discipline and adds run-isolated workspaces plus source freshness checks for amendments, reruns, retests, and revised outputs."
+    },
+    {
+      "kind": "Keep",
+      "title": "Keep V015 for simpler plan-ahead legal work",
+      "body": "V015 remains useful when a project needs upfront task planning and original-request coverage but not run-by-run source/output isolation."
     },
     {
       "kind": "Keep",
@@ -3091,7 +3294,7 @@
     {
       "kind": "Merge",
       "title": "Keep tasking modes distinct",
-      "body": "Do not blur V014 and V015: flexible one-by-one tasking is an alternate mode, while V015 is the stricter legal-context default."
+      "body": "Do not blur V014, V015, and V016: flexible one-by-one tasking, plan-ahead legal tasking, and run-isolated multi-round work solve different problems."
     },
     {
       "kind": "Remove",
